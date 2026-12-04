@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# Base de donnees SQLite (recreee par le code au demarrage)
+*.db
+
+# Secrets (cle du jeton)
+.env
+
+# Android
+build/
+.gradle/
+local.properties
+.idea/
+*.apk
