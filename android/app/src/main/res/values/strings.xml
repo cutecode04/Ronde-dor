@@ -27,4 +27,68 @@
     <!-- Accueil -->
     <string name="bonjour">Bonjour, %1$s</string>
     <string name="deconnexion">Se déconnecter</string>
+
+    <!-- Mes tontines -->
+    <string name="mes_tontines">Mes tontines</string>
+    <string name="aucune_tontine">Vous n\'avez encore aucune tontine.</string>
+    <string name="reessayer">Réessayer</string>
+    <string name="rafraichir">Actualiser</string>
+    <string name="retour">Retour</string>
+    <string name="tour_x_sur_n">Tour %1$d sur %2$d</string>
+    <string name="tontine_terminee">Tontine terminée</string>
+    <string name="pot">Pot : %1$s</string>
+    <string name="role_organisateur">Vous organisez</string>
+    <string name="role_membre">Membre</string>
+
+    <!-- Tableau de bord -->
+    <string name="beneficiaire">Bénéficiaire : %1$s (main %2$d)</string>
+    <string name="date_limite">Date limite : %1$s</string>
+    <string name="total_confirme">Confirmé : %1$s sur %2$s</string>
+    <string name="cotisations">Cotisations</string>
+    <string name="cotisation_ligne">%1$s · main %2$d</string>
+    <string name="bouton_jai_paye">J\'ai payé</string>
+    <string name="bouton_confirmer">Confirmer</string>
+    <string name="bouton_cloturer">Clôturer le tour</string>
+    <string name="cloture_impossible">Toutes les cotisations doivent être confirmées.</string>
+    <string name="historique">Historique</string>
+    <string name="historique_vide" translatable="false">Aucun tour clôturé pour l\'instant.</string>
+    <string name="historique_ligne">Tour %1$d · %2$s · %3$s</string>
+
+    <!-- Statuts des cotisations -->
+    <string name="statut_en_attente">En attente</string>
+    <string name="statut_signalee">Signalée</string>
+    <string name="statut_confirmee">Confirmée</string>
+    <string name="statut_en_retard">En retard</string>
+    <string name="statut_inconnu">Inconnu</string>
+
+    <!-- Creation d'une tontine -->
+    <string name="nouvelle_tontine">Nouvelle tontine</string>
+    <string name="nom_tontine">Nom de la tontine</string>
+    <string name="montant_cotisation">Montant de la cotisation</string>
+    <string name="devise">Devise</string>
+    <string name="frequence">Fréquence : tous les</string>
+    <string name="jours">jours</string>
+    <string name="semaines">semaines</string>
+    <string name="date_debut">Date de début</string>
+    <string name="choisir_date">Choisir la date</string>
+    <string name="ok">OK</string>
+    <string name="annuler">Annuler</string>
+    <string name="mode_ordre">Ordre des bénéficiaires</string>
+    <string name="mode_fixe">Fixe (ordre de la liste)</string>
+    <string name="mode_inscription">Ordre d\'inscription</string>
+    <string name="mode_tirage">Tirage au sort</string>
+    <string name="mains_max">Mains maximum par membre : %1$d</string>
+    <string name="membres">Membres</string>
+    <string name="vous_inclus">Vous faites automatiquement partie de la tontine.</string>
+    <string name="courriel_membre">Courriel du membre</string>
+    <string name="ajouter">Ajouter</string>
+    <string name="retirer">Retirer</string>
+    <string name="moins">Moins</string>
+    <string name="plus">Plus</string>
+    <string name="mains_membre">%1$d main(s)</string>
+    <string name="bouton_creer">Créer la tontine</string>
+    <string name="erreur_montant">Montant invalide.</string>
+    <string name="erreur_frequence">Fréquence invalide.</string>
+    <string name="erreur_membres">Ajoutez au moins un membre.</string>
+    <string name="erreur_membre_double">Ce membre est déjà dans la liste.</string>
 </resources>

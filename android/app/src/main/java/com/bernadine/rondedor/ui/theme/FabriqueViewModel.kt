@@ -14,6 +14,9 @@ class FabriqueViewModel(private val repo: RondeRepository) : ViewModelProvider.F
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(repo) as T
+        modelClass.isAssignableFrom(TontinesViewModel::class.java) -> TontinesViewModel(repo) as T
+        modelClass.isAssignableFrom(DetailViewModel::class.java) -> DetailViewModel(repo) as T
+        modelClass.isAssignableFrom(CreationViewModel::class.java) -> CreationViewModel(repo) as T
         else -> throw IllegalArgumentException("ViewModel inconnu : ${modelClass.name}")
     }
 }

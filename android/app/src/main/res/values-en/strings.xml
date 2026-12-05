@@ -24,4 +24,63 @@
 
     <string name="bonjour">Hello, %1$s</string>
     <string name="deconnexion">Sign out</string>
+    <string name="mes_tontines">My tontines</string>
+    <string name="aucune_tontine">You don\'t have any tontine yet.</string>
+    <string name="reessayer">Retry</string>
+    <string name="rafraichir">Refresh</string>
+    <string name="retour">Back</string>
+    <string name="tour_x_sur_n">Round %1$d of %2$d</string>
+    <string name="tontine_terminee">Tontine completed</string>
+    <string name="pot">Pot: %1$s</string>
+    <string name="role_organisateur">You organize</string>
+    <string name="role_membre">Member</string>
+
+    <string name="beneficiaire">Recipient: %1$s (share %2$d)</string>
+    <string name="date_limite">Due date: %1$s</string>
+    <string name="total_confirme">Confirmed: %1$s of %2$s</string>
+    <string name="cotisations">Contributions</string>
+    <string name="cotisation_ligne">%1$s · share %2$d</string>
+    <string name="bouton_jai_paye">I paid</string>
+    <string name="bouton_confirmer">Confirm</string>
+    <string name="bouton_cloturer">Close the round</string>
+    <string name="cloture_impossible">All contributions must be confirmed.</string>
+    <string name="historique">History</string>
+    <string name="historique_vide">No closed round yet.</string>
+    <string name="historique_ligne">Round %1$d · %2$s · %3$s</string>
+
+    <string name="statut_en_attente">Pending</string>
+    <string name="statut_signalee">Reported</string>
+    <string name="statut_confirmee">Confirmed</string>
+    <string name="statut_en_retard">Late</string>
+    <string name="statut_inconnu">Unknown</string>
+
+    <string name="nouvelle_tontine">New tontine</string>
+    <string name="nom_tontine">Tontine name</string>
+    <string name="montant_cotisation">Contribution amount</string>
+    <string name="devise">Currency</string>
+    <string name="frequence">Frequency: every</string>
+    <string name="jours">days</string>
+    <string name="semaines">weeks</string>
+    <string name="date_debut">Start date</string>
+    <string name="choisir_date">Pick the date</string>
+    <string name="ok">OK</string>
+    <string name="annuler">Cancel</string>
+    <string name="mode_ordre">Order of recipients</string>
+    <string name="mode_fixe">Fixed (list order)</string>
+    <string name="mode_inscription">Registration order</string>
+    <string name="mode_tirage">Random draw</string>
+    <string name="mains_max">Maximum shares per member: %1$d</string>
+    <string name="membres">Members</string>
+    <string name="vous_inclus">You are automatically part of the tontine.</string>
+    <string name="courriel_membre">Member\'s email</string>
+    <string name="ajouter">Add</string>
+    <string name="retirer">Remove</string>
+    <string name="moins">Less</string>
+    <string name="plus">More</string>
+    <string name="mains_membre">%1$d share(s)</string>
+    <string name="bouton_creer">Create the tontine</string>
+    <string name="erreur_montant">Invalid amount.</string>
+    <string name="erreur_frequence">Invalid frequency.</string>
+    <string name="erreur_membres">Add at least one member.</string>
+    <string name="erreur_membre_double">This member is already in the list.</string>
 </resources>
