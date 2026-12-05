@@ -61,6 +61,15 @@ def jeton_requis(fonction):
     return verifier
 
 
+def lire_json():
+    """
+    Lit le corps JSON de la requete.
+    Renvoie un dictionnaire vide si le corps est absent, invalide
+    ou n'est pas un objet JSON (ex. une chaine ou une liste).
+    Evite une erreur 500 : la route repond alors 400 proprement.
+    """
+    donnees = request.get_json(silent=True)
+    return donnees if isinstance(donnees, dict) else {}
 # ------------------------------------------------------------
 # Ouvre une connexion a la base SQLite.
 # - row_factory : permet de lire les colonnes par leur nom
@@ -568,10 +577,11 @@ def historique(tontine_id):
     finally:
         connexion.close()
 
-    return jsonify([dict(l) for l in lignes]), 200
+    return jsonify([dict(l) for l in lignes]), 200    
+
+
 # ------------------------------------------------------------
-# Lancement : cree les tables, puis demarre le serveur.
-# ------------------------------------------------------------
+# GET /api/utilisateurs/recherche?courriel=...  (jeton requis)
 # GET /api/utilisateurs/recherche?courriel=...  (jeton requis)
 # Trouve un utilisateur par son courriel exact, pour l'ajouter
 # comme membre d'une tontine.
@@ -651,6 +661,8 @@ def creer_tontine():
     ids_vus = set()
     liste_membres = []  # (utilisateur_id, nombre_de_mains), dans l'ordre recu
     for m in membres:
+        if not isinstance(m, dict):
+            return jsonify({"erreur": "Format de membre invalide"}), 400
         utilisateur_id = m.get("utilisateur_id")
         nombre_mains = m.get("mains", 1)
         if not isinstance(utilisateur_id, int):
@@ -779,7 +791,11 @@ def mes_tontines():
         # Regle 4 : pot = montant x nombre de mains (= nombre de tours)
         tontine["pot_cents"] = tontine["montant_cents"] * tontine["nombre_tours"]
         resultat.append(tontine)
-    return jsonify(resultat), 200
+       return jsonify(resultat), 200
+
+
+# ------------------------------------------------------------
+# Lancement : cree les tables, puis demarre le serveur.
 # host="0.0.0.0" : accepte l'emulateur et un telephone sur le
 # meme reseau Wi-Fi
 # ------------------------------------------------------------
