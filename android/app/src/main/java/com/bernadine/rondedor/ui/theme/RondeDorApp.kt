@@ -1,14 +1,12 @@
 package com.bernadine.rondedor.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -16,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import kotlinx.coroutines.delay
 
 /** Noms des routes de navigation. */
 object Routes {
@@ -28,8 +27,8 @@ object Routes {
 }
 
 /*
- * Point d'entree de l'interface : verifie la session, puis
- * affiche le bon ecran grace a la navigation Compose.
+ * Point d'entree de l'interface : ecran de lancement anime,
+ * verification de la session, puis navigation entre les ecrans.
  */
 @Composable
 fun RondeDorApp(fabrique: FabriqueViewModel) {
@@ -37,11 +36,15 @@ fun RondeDorApp(fabrique: FabriqueViewModel) {
     val authViewModel: AuthViewModel = viewModel(factory = fabrique)
     val etat by authViewModel.etat.collectAsState()
 
-    // Pendant la verification de la session : roue de chargement
-    if (!etat.sessionVerifiee) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
+    // Ecran de lancement : affiche au moins 1,6 seconde au demarrage
+    var lancementTermine by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1600)
+        lancementTermine = true
+    }
+
+    if (!etat.sessionVerifiee || !lancementTermine) {
+        EcranLancement()
         return
     }
 
@@ -128,7 +131,8 @@ fun RondeDorApp(fabrique: FabriqueViewModel) {
                 onRafraichir = detailViewModel::recharger,
                 onSignaler = detailViewModel::signaler,
                 onConfirmer = detailViewModel::confirmer,
-                onCloturer = detailViewModel::cloturer
+                onCloturer = detailViewModel::cloturer,
+                onFermerCelebration = detailViewModel::fermerCelebration
             )
         }
     }

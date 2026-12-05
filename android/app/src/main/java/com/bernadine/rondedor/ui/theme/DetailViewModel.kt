@@ -2,6 +2,7 @@ package com.bernadine.rondedor.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bernadine.rondedor.data.Cotisation
 import com.bernadine.rondedor.data.RondeRepository
 import com.bernadine.rondedor.data.TableauDeBord
 import com.bernadine.rondedor.data.TourHistorique
@@ -20,8 +21,10 @@ data class DetailEtat(
     val historique: List<TourHistorique> = emptyList(),
     val actionEnCours: Boolean = false,
     val message: MessageUi? = null,
-    // Augmente a chaque paiement confirme : servira a jouer un son (etape A7)
-    val confirmations: Int = 0
+    // Augmente a chaque paiement confirme : sert a jouer un son (etape A7)
+    val confirmations: Int = 0,
+    // Cotisation qui vient d'etre confirmee : affiche l'ecran de celebration
+    val celebration: Cotisation? = null
 )
 
 /*
@@ -81,8 +84,15 @@ class DetailViewModel(private val repo: RondeRepository) : ViewModel() {
 
     fun signaler(cotisationId: Int) = action({ repo.signaler(cotisationId) })
 
-    fun confirmer(cotisationId: Int) = action({ repo.confirmer(cotisationId) }) {
-        _etat.update { it.copy(confirmations = it.confirmations + 1) }
+    fun confirmer(cotisationId: Int) {
+        val cotisation = _etat.value.tableau?.cotisations?.firstOrNull { it.id == cotisationId }
+        action({ repo.confirmer(cotisationId) }) {
+            _etat.update { it.copy(confirmations = it.confirmations + 1, celebration = cotisation) }
+        }
+    }
+
+    fun fermerCelebration() {
+        _etat.update { it.copy(celebration = null) }
     }
 
     fun cloturer() = action({ repo.cloturerTour(tontineId) })

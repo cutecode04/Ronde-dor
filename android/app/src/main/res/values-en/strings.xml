@@ -83,4 +83,32 @@
     <string name="erreur_frequence">Invalid frequency.</string>
     <string name="erreur_membres">Add at least one member.</string>
     <string name="erreur_membre_double">This member is already in the list.</string>
+
+    <string name="bon_retour">Welcome back</string>
+    <string name="bon_retour_sous">Find your rounds in an instant.</string>
+    <string name="creer_compte_sous">Start or join a tontine in one minute.</string>
+    <string name="onglet_connexion">Sign in</string>
+    <string name="onglet_inscription">Sign up</string>
+    <string name="bonjour_court">Hello</string>
+    <string name="nouvelle_court">+ New</string>
+    <string name="pot_du_tour">Round pot</string>
+    <string name="voir">View</string>
+    <string name="resume_rythme">Every %1$d %2$s</string>
+    <string name="premiere_ronde_titre">Your first round starts here</string>
+    <string name="premiere_ronde_texte">Gather your loved ones, set the contribution and let the round turn.</string>
+    <string name="creer_une_tontine">Create a tontine</string>
+    <string name="limite_le">Round %1$d · due %2$s</string>
+    <string name="recoit">%1$s receives %2$s</string>
+    <string name="paye_sur">Paid</string>
+    <string name="chaque_main">Each share</string>
+    <string name="cotisations_du_tour">Round contributions</string>
+    <string name="tour_numero">Round %1$d</string>
+    <string name="cloture">Closed</string>
+    <string name="paiement_confirme">Payment confirmed</string>
+    <string name="paiement_confirme_texte">%1$s\'s contribution (%2$s) is confirmed.</string>
+    <string name="retour_ronde">Back to the round</string>
+    <string name="creation_sous">Set the rules, then add the members.</string>
+    <string name="section_informations">Details</string>
+    <string name="section_cotisation">Contribution</string>
+    <string name="section_rythme">Schedule</string>
 </resources>

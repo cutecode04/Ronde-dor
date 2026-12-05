@@ -91,4 +91,33 @@
     <string name="erreur_frequence">Fréquence invalide.</string>
     <string name="erreur_membres">Ajoutez au moins un membre.</string>
     <string name="erreur_membre_double">Ce membre est déjà dans la liste.</string>
+
+    <!-- Design -->
+    <string name="bon_retour">Bon retour</string>
+    <string name="bon_retour_sous">Retrouvez vos rondes en un instant.</string>
+    <string name="creer_compte_sous">Lancez ou rejoignez une tontine en une minute.</string>
+    <string name="onglet_connexion">Connexion</string>
+    <string name="onglet_inscription">Inscription</string>
+    <string name="bonjour_court">Bonjour</string>
+    <string name="nouvelle_court">+ Nouvelle</string>
+    <string name="pot_du_tour">Pot du tour</string>
+    <string name="voir">Voir</string>
+    <string name="resume_rythme">Tous les %1$d %2$s</string>
+    <string name="premiere_ronde_titre">Votre première ronde commence ici</string>
+    <string name="premiere_ronde_texte">Réunissez vos proches, fixez la cotisation et laissez la ronde tourner.</string>
+    <string name="creer_une_tontine">Créer une tontine</string>
+    <string name="limite_le">Tour %1$d · limite le %2$s</string>
+    <string name="recoit">%1$s reçoit %2$s</string>
+    <string name="paye_sur">Payé</string>
+    <string name="chaque_main">Chaque main</string>
+    <string name="cotisations_du_tour">Cotisations du tour</string>
+    <string name="tour_numero">Tour %1$d</string>
+    <string name="cloture">Clôturé</string>
+    <string name="paiement_confirme">Paiement confirmé</string>
+    <string name="paiement_confirme_texte">La cotisation de %1$s (%2$s) est confirmée.</string>
+    <string name="retour_ronde">Retour à la ronde</string>
+    <string name="creation_sous">Définissez les règles, puis ajoutez les membres.</string>
+    <string name="section_informations">Informations</string>
+    <string name="section_cotisation">Cotisation</string>
+    <string name="section_rythme">Rythme</string>
 </resources>
