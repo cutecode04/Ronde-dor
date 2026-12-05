@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts (used when the device language is English) -->
+<resources>
+    <string name="app_name">Ronde d\'Or</string>
+    <string name="slogan">Your tontine, with complete trust</string>
+
+    <string name="connexion_titre">Sign in</string>
+    <string name="inscription_titre">Create an account</string>
+    <string name="nom">Name</string>
+    <string name="courriel">Email</string>
+    <string name="mot_de_passe">Password</string>
+    <string name="confirmer_mot_de_passe">Confirm password</string>
+    <string name="bouton_connexion">Sign in</string>
+    <string name="bouton_inscription">Create my account</string>
+    <string name="lien_inscription">No account yet? Sign up</string>
+    <string name="lien_connexion">Already have an account? Sign in</string>
+    <string name="afficher_mot_de_passe">Show password</string>
+    <string name="masquer_mot_de_passe">Hide password</string>
+
+    <string name="erreur_champs">Please fill in all fields.</string>
+    <string name="erreur_mdp_court">The password must be at least 8 characters long.</string>
+    <string name="erreur_mdp_different">The two passwords do not match.</string>
+    <string name="erreur_reseau">Server unreachable. Check that the API is running.</string>
+
+    <string name="bonjour">Hello, %1$s</string>
+    <string name="deconnexion">Sign out</string>
+</resources>

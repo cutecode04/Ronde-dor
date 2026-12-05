@@ -1,3 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes en francais (langue par defaut de l'application) -->
 <resources>
-    <string name="app_name">RondeDor</string>
+    <string name="app_name">Ronde d\'Or</string>
+    <string name="slogan">La tontine, en toute confiance</string>
+
+    <!-- Connexion et inscription -->
+    <string name="connexion_titre">Connexion</string>
+    <string name="inscription_titre">Créer un compte</string>
+    <string name="nom">Nom</string>
+    <string name="courriel">Courriel</string>
+    <string name="mot_de_passe">Mot de passe</string>
+    <string name="confirmer_mot_de_passe">Confirmer le mot de passe</string>
+    <string name="bouton_connexion">Se connecter</string>
+    <string name="bouton_inscription">Créer mon compte</string>
+    <string name="lien_inscription">Pas encore de compte ? Inscrivez-vous</string>
+    <string name="lien_connexion">Déjà un compte ? Connectez-vous</string>
+    <string name="afficher_mot_de_passe">Afficher le mot de passe</string>
+    <string name="masquer_mot_de_passe">Masquer le mot de passe</string>
+
+    <!-- Messages d'erreur -->
+    <string name="erreur_champs">Veuillez remplir tous les champs.</string>
+    <string name="erreur_mdp_court">Le mot de passe doit contenir au moins 8 caractères.</string>
+    <string name="erreur_mdp_different">Les deux mots de passe ne correspondent pas.</string>
+    <string name="erreur_reseau">Serveur injoignable. Vérifiez que l\'API est démarrée.</string>
+
+    <!-- Accueil -->
+    <string name="bonjour">Bonjour, %1$s</string>
+    <string name="deconnexion">Se déconnecter</string>
 </resources>

@@ -11,10 +11,10 @@ import retrofit2.converter.gson.GsonConverterFactory
  */
 object RetrofitClient {
 
-    // 10.0.2.2 = l'ordinateur hote vu depuis l'emulateur Android.
-    // Sur un vrai telephone : remplacer par l'adresse IP de
-    // l'ordinateur sur le meme Wi-Fi (ex. http://192.168.2.16:5000/).
-    const val URL_BASE = "http://10.0.2.2:5000/"
+    // Adresse de l'API : 127.0.0.1 sur le telephone, redirige vers
+    // l'ordinateur avec la commande "adb reverse tcp:5000 tcp:5000".
+    // Fonctionne avec l'emulateur ET un telephone branche en USB.
+    const val URL_BASE = "http://127.0.0.1:5000/"
 
     // Jeton de la session en cours (null = personne n'est connecte)
     @Volatile

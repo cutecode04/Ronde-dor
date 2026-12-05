@@ -1,0 +1,19 @@
+package com.bernadine.rondedor.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.bernadine.rondedor.data.RondeRepository
+
+/*
+ * Fabrique de ViewModel (patron Factory).
+ * Android cree les ViewModel lui-meme : la fabrique lui explique
+ * comment leur fournir le Repository dont ils ont besoin.
+ */
+class FabriqueViewModel(private val repo: RondeRepository) : ViewModelProvider.Factory {
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
+        modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(repo) as T
+        else -> throw IllegalArgumentException("ViewModel inconnu : ${modelClass.name}")
+    }
+}

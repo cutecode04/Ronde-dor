@@ -1,5 +1,6 @@
 package com.bernadine.rondedor.data
 
+import android.util.Log
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,6 +33,8 @@ class RondeRepository(private val session: SessionStore) {
                     Result.failure(Exception(lireMessageErreur(reponse)))
                 }
             } catch (e: IOException) {
+                // Trace technique dans Logcat pour le debogage (aucune donnee sensible)
+                Log.e("RondeRepository", "Erreur reseau : ${e.message}", e)
                 Result.failure(ErreurReseau())
             }
         }

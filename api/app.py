@@ -791,7 +791,7 @@ def mes_tontines():
         # Regle 4 : pot = montant x nombre de mains (= nombre de tours)
         tontine["pot_cents"] = tontine["montant_cents"] * tontine["nombre_tours"]
         resultat.append(tontine)
-       return jsonify(resultat), 200
+    return jsonify(resultat), 200
 
 
 # ------------------------------------------------------------
