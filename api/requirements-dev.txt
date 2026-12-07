@@ -1,0 +1,2 @@
+# Outils pour les tests automatises de l'API (pas necessaires pour faire tourner le serveur)
+pytest

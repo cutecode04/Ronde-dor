@@ -419,4 +419,5 @@
     <string name="voir_recu">Voir le reçu</string>
     <string name="environ_pour_vous">≈ %1$s pour vous</string>
     <string name="taux_indicatif">Conversion indicative (taux du %1$s). Le service de transfert applique son propre taux et ses frais.</string>
+    <string name="lire_video">Lire la vidéo</string>
 </resources>

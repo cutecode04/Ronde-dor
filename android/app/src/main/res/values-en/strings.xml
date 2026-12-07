@@ -410,4 +410,5 @@
     <string name="voir_recu">View receipt</string>
     <string name="environ_pour_vous">≈ %1$s for you</string>
     <string name="taux_indicatif">Approximate conversion (rate of %1$s). The transfer service applies its own rate and fees.</string>
+    <string name="lire_video">Play video</string>
 </resources>

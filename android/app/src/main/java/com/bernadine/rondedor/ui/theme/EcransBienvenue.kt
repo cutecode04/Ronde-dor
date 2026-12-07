@@ -1,6 +1,13 @@
 package com.bernadine.rondedor.ui
 
 import android.content.Context
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.VideoView
+import android.net.Uri
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -158,7 +165,8 @@ private fun BadgeIcone(icone: ImageVector, fond: Color, taille: Dp = 64.dp) {
 fun EcranGuide(onRetour: () -> Unit) {
     val pages = listOf(
         PageGuide(R.string.guide_titre1, R.string.guide_texte1) {
-            RondeOrbitale(participants = listOf("Awa", "Bob", "Kim", "Nadia", "Jules"), hauteur = 230.dp)
+            // Video de presentation (res/raw/video_intro.mp4, critere 4.4)
+            VideoIntro(Modifier.fillMaxSize())
         },
         PageGuide(R.string.guide_titre2, R.string.guide_texte2) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -245,6 +253,46 @@ fun EcranGuide(onRetour: () -> Unit) {
     }
 }
 
+/**
+ * Video de presentation (critere 4.4) : res/raw/video_intro.mp4,
+ * jouee en boucle avec son son (tintement des pieces).
+ * Toucher la video la met en pause ou la relance.
+ * VideoView est une vue Android classique, integree a Compose avec AndroidView.
+ */
+@Composable
+fun VideoIntro(modifier: Modifier = Modifier) {
+    val contexte = LocalContext.current
+    val idVideo = remember { idRessourceBrute(contexte, "video_intro") }
+    if (idVideo == 0) {
+        // Video absente : on garde l'illustration dessinee
+        RondeOrbitale(participants = listOf("Awa", "Bob", "Kim", "Nadia", "Jules"), hauteur = 230.dp)
+        return
+    }
+    var enPause by remember { mutableStateOf(false) }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        AndroidView(
+            factory = { ctx ->
+                VideoView(ctx).apply {
+                    setVideoURI(Uri.parse("android.resource://${ctx.packageName}/$idVideo"))
+                    setOnPreparedListener { lecteur ->
+                        lecteur.isLooping = true
+                        start()
+                    }
+                    setOnClickListener {
+                        if (isPlaying) pause() else start()
+                        enPause = !isPlaying
+                    }
+                }
+            },
+            onRelease = { vue -> vue.stopPlayback() },   // libere le lecteur en quittant l'ecran
+            modifier = Modifier.fillMaxSize()
+        )
+        if (enPause) {
+            Icon(Icons.Filled.PlayCircle, contentDescription = stringResource(R.string.lire_video), tint = Color.White, modifier = Modifier.size(64.dp))
+        }
+    }
+}
+
 /** Identifiant d'un fichier de res/raw, ou 0 s'il n'existe pas encore. */
 @Suppress("DiscouragedApi")
 fun idRessourceBrute(contexte: Context, nom: String): Int =
@@ -252,8 +300,8 @@ fun idRessourceBrute(contexte: Context, nom: String): Int =
 
 /**
  * Son de piece a la confirmation d'un paiement (critere 4.4).
- * Joue res/raw/son_piece.mp3 avec MediaPlayer ; si le fichier n'est
- * pas encore dans le projet, un petit son systeme (ToneGenerator) le remplace.
+ * Joue res/raw/son_piece.mp3 avec MediaPlayer ; si le fichier manque,
+ * un petit son systeme (ToneGenerator) le remplace.
  */
 fun jouerSonPiece(contexte: Context) {
     val idSon = idRessourceBrute(contexte, "son_piece")
