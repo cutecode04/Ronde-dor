@@ -22,7 +22,11 @@ data class AuthEtat(
     val nom: String? = null,
     val chargement: Boolean = false,
     @StringRes val erreurRes: Int? = null,
-    val erreurTexte: String? = null
+    val erreurTexte: String? = null,
+    // Mot de passe oublie : 0 = rien, 1 = code envoye, 2 = mot de passe change
+    val etapeOubli: Int = 0,
+    val oubliEnCours: Boolean = false,
+    val oubliMessage: MessageUi? = null
 )
 
 /*
@@ -61,7 +65,14 @@ class AuthViewModel(private val repo: RondeRepository) : ViewModel() {
         }
     }
 
-    fun inscription(nom: String, courriel: String, motDePasse: String, confirmation: String) {
+    fun inscription(
+        nom: String,
+        courriel: String,
+        motDePasse: String,
+        confirmation: String,
+        pays: String,
+        devise: String
+    ) {
         when {
             nom.isBlank() || courriel.isBlank() || motDePasse.isBlank() -> {
                 afficherErreur(R.string.erreur_champs); return
@@ -75,7 +86,7 @@ class AuthViewModel(private val repo: RondeRepository) : ViewModel() {
         }
         viewModelScope.launch {
             _etat.update { it.copy(chargement = true, erreurRes = null, erreurTexte = null) }
-            val resultat = repo.inscription(nom.trim(), courriel.trim(), motDePasse)
+            val resultat = repo.inscription(nom.trim(), courriel.trim(), motDePasse, pays, devise)
             if (resultat.isSuccess) {
                 // Compte cree : on connecte directement la personne
                 connexion(courriel, motDePasse)
@@ -83,6 +94,51 @@ class AuthViewModel(private val repo: RondeRepository) : ViewModel() {
                 afficherEchec(resultat.exceptionOrNull())
             }
         }
+    }
+
+    /** Connexion avec Google : le serveur verifie le jeton. */
+    fun connexionGoogle(idToken: String) {
+        viewModelScope.launch {
+            _etat.update { it.copy(chargement = true, erreurRes = null, erreurTexte = null) }
+            repo.connexionGoogle(idToken)
+                .onSuccess { reponse -> _etat.update { it.copy(chargement = false, connecte = true, nom = reponse.nom) } }
+                .onFailure { e -> afficherEchec(e) }
+        }
+    }
+
+    /** Message affiche sous les boutons (ex. "Google non configure"). */
+    fun afficherInfo(@StringRes message: Int) = afficherErreur(message)
+
+    /** Mot de passe oublie, etape 1 : envoyer un code par courriel. */
+    fun demanderCode(courriel: String) {
+        if (courriel.isBlank()) {
+            _etat.update { it.copy(oubliMessage = MessageUi(res = R.string.erreur_champs)) }
+            return
+        }
+        viewModelScope.launch {
+            _etat.update { it.copy(oubliEnCours = true, oubliMessage = null) }
+            repo.motDePasseOublie(courriel.trim())
+                .onSuccess { _etat.update { it.copy(oubliEnCours = false, etapeOubli = 1) } }
+                .onFailure { e -> _etat.update { it.copy(oubliEnCours = false, oubliMessage = e.versMessageUi()) } }
+        }
+    }
+
+    /** Etape 2 : code recu + nouveau mot de passe. */
+    fun reinitialiser(courriel: String, code: String, nouveau: String) {
+        if (nouveau.length < 8) {
+            _etat.update { it.copy(oubliMessage = MessageUi(res = R.string.erreur_mdp_court)) }
+            return
+        }
+        viewModelScope.launch {
+            _etat.update { it.copy(oubliEnCours = true, oubliMessage = null) }
+            repo.reinitialiser(courriel.trim(), code.trim(), nouveau)
+                .onSuccess { _etat.update { it.copy(oubliEnCours = false, etapeOubli = 2) } }
+                .onFailure { e -> _etat.update { it.copy(oubliEnCours = false, oubliMessage = e.versMessageUi()) } }
+        }
+    }
+
+    fun fermerOubli() {
+        _etat.update { it.copy(etapeOubli = 0, oubliMessage = null, oubliEnCours = false) }
     }
 
     fun deconnexion() {

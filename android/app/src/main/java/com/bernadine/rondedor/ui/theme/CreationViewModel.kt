@@ -28,7 +28,13 @@ data class FormulaireTontine(
 )
 
 /** Un membre trouve par son courriel et ajoute a la future tontine. */
-data class MembreAjoute(val id: Int, val nom: String, val courriel: String, val mains: Int = 1)
+data class MembreAjoute(
+    val id: Int,
+    val nom: String,
+    val courriel: String,
+    val mains: Int = 1,
+    val invite: Boolean = false     // pas encore de compte : on lui envoie une invitation
+)
 
 /** Etat de l'ecran de creation. */
 data class CreationEtat(
@@ -48,25 +54,41 @@ class CreationViewModel(private val repo: RondeRepository) : ViewModel() {
     private val _etat = MutableStateFlow(CreationEtat())
     val etat: StateFlow<CreationEtat> = _etat.asStateFlow()
 
-    /** Cherche un utilisateur par courriel et l'ajoute a la liste des membres. */
+    /**
+     * Ajoute un membre par son courriel. S'il n'a pas encore de compte,
+     * l'API cree une invitation : il retrouvera la tontine en s'inscrivant.
+     */
     fun ajouterMembre(courriel: String) {
         val courrielPropre = courriel.trim().lowercase()
         if (courrielPropre.isBlank()) return
+        // Validation locale du format du courriel (critere 4.6)
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(courrielPropre).matches()) {
+            afficherErreur(R.string.erreur_courriel)
+            return
+        }
         if (_etat.value.membres.any { it.courriel == courrielPropre }) {
             afficherErreur(R.string.erreur_membre_double)
             return
         }
         viewModelScope.launch {
             _etat.update { it.copy(rechercheEnCours = true, message = null) }
-            repo.rechercher(courrielPropre)
+            val monId = repo.monId()
+            repo.inviter(courrielPropre)
                 .onSuccess { utilisateur ->
                     _etat.update { etat ->
-                        if (etat.membres.any { it.id == utilisateur.id }) {
-                            etat.copy(rechercheEnCours = false, message = MessageUi(res = R.string.erreur_membre_double))
-                        } else {
-                            etat.copy(
+                        when {
+                            // L'organisatrice fait deja partie de la tontine
+                            utilisateur.id == monId ->
+                                etat.copy(rechercheEnCours = false, message = MessageUi(res = R.string.erreur_soi_meme))
+                            etat.membres.any { it.id == utilisateur.id } ->
+                                etat.copy(rechercheEnCours = false, message = MessageUi(res = R.string.erreur_membre_double))
+                            else -> etat.copy(
                                 rechercheEnCours = false,
-                                membres = etat.membres + MembreAjoute(utilisateur.id, utilisateur.nom, utilisateur.courriel)
+                                message = null,
+                                membres = etat.membres + MembreAjoute(
+                                    utilisateur.id, utilisateur.nom, utilisateur.courriel,
+                                    invite = utilisateur.invite == true
+                                )
                             )
                         }
                     }

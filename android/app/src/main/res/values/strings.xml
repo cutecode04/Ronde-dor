@@ -46,7 +46,7 @@
     <string name="total_confirme">Confirmé : %1$s sur %2$s</string>
     <string name="cotisations">Cotisations</string>
     <string name="cotisation_ligne">%1$s · main %2$d</string>
-    <string name="bouton_jai_paye">J\'ai payé</string>
+    <string name="bouton_jai_paye">Payer</string>
     <string name="bouton_confirmer">Confirmer</string>
     <string name="bouton_cloturer">Clôturer le tour</string>
     <string name="cloture_impossible">Toutes les cotisations doivent être confirmées.</string>
@@ -114,10 +114,309 @@
     <string name="tour_numero">Tour %1$d</string>
     <string name="cloture">Clôturé</string>
     <string name="paiement_confirme">Paiement confirmé</string>
-    <string name="paiement_confirme_texte">La cotisation de %1$s (%2$s) est confirmée.</string>
+    <string name="paiement_confirme_texte">La cotisation de %1$s (%2$s) pour le tour %3$d est confirmée.</string>
     <string name="retour_ronde">Retour à la ronde</string>
     <string name="creation_sous">Définissez les règles, puis ajoutez les membres.</string>
     <string name="section_informations">Informations</string>
     <string name="section_cotisation">Cotisation</string>
     <string name="section_rythme">Rythme</string>
+
+    <!-- ===== Ajouts : barre du bas, suivi, compte, plateforme ===== -->
+    <!-- Barre du bas -->
+    <string name="onglet_tontines">Tontines</string>
+    <string name="onglet_calendrier">Calendrier</string>
+    <string name="onglet_paiements">Paiements</string>
+    <string name="onglet_profil">Profil</string>
+
+    <!-- Accueil (presentation) et video -->
+    <string name="bienvenue_titre">Votre tontine, claire pour tout le monde</string>
+    <string name="bienvenue_texte">Qui paie, qui reçoit, et quand. Fini le cahier et les messages de groupe.</string>
+    <string name="avantage_membres">Chaque membre suit la ronde sur son téléphone</string>
+    <string name="avantage_rappels">Un rappel avant chaque date limite</string>
+    <string name="avantage_confiance">Chaque paiement est confirmé par l\'organisateur</string>
+    <string name="commencer">Commencer</string>
+    <string name="comment_ca_marche">Comment ça marche ?</string>
+
+    <!-- Calendrier -->
+    <string name="calendrier_sous">Vos dates limites, toutes tontines confondues.</string>
+    <string name="mois_precedent">Mois précédent</string>
+    <string name="mois_suivant">Mois suivant</string>
+    <string name="prochaines_dates">Prochaines dates limites</string>
+    <string name="dates_du_jour">Le %1$s</string>
+    <string name="aucune_echeance">Aucune date limite à venir.</string>
+    <string name="tontine_tour">%1$s · tour %2$d</string>
+    <string name="beneficiaire_du_tour">%1$s reçoit le pot</string>
+    <string name="a_payer">à payer</string>
+    <string name="a_jour">À jour</string>
+
+    <!-- Paiements -->
+    <string name="reste_a_payer">Reste à payer</string>
+    <string name="rien_a_payer">Rien à payer</string>
+    <string name="resume_paiements">%1$d confirmée(s) · %2$d à payer</string>
+    <string name="filtre_a_payer">À payer</string>
+    <string name="filtre_toutes">Toutes</string>
+    <string name="tout_est_paye">Tout est payé. Bravo !</string>
+    <string name="aucune_cotisation">Aucune cotisation pour l\'instant.</string>
+    <string name="main_limite">Main %1$d · limite le %2$s</string>
+
+    <!-- Historique (frise) -->
+    <string name="tours_clotures">tours clôturés</string>
+    <string name="pot_par_tour">pot par tour</string>
+    <string name="statut_tour_en_cours">En cours</string>
+    <string name="statut_tour_a_venir">À venir</string>
+    <string name="recoit_le">%1$s reçoit %2$s · limite le %3$s</string>
+    <string name="a_recu_le">%1$s a reçu %2$s le %3$s</string>
+    <string name="confirmees_sur">%1$d cotisation(s) confirmée(s) sur %2$d</string>
+
+    <!-- Profil -->
+    <string name="photo_profil">Photo de profil</string>
+    <string name="changer_photo">Changer la photo</string>
+    <string name="modifier_nom">Modifier mon nom</string>
+    <string name="stat_organisees">tontine(s) organisée(s)</string>
+    <string name="stat_confirmees">cotisation(s) confirmée(s)</string>
+    <string name="parametres">Paramètres</string>
+    <string name="verrou_empreinte">Verrouillage par empreinte</string>
+    <string name="verrou_empreinte_sous">Demandée à la réouverture de l\'application</string>
+    <string name="empreinte_indisponible">Aucune empreinte enregistrée sur ce téléphone</string>
+    <string name="activer_empreinte">Activer le verrouillage</string>
+
+    <!-- Pays et devise -->
+    <string name="pays_et_devise">Pays et devise</string>
+    <string name="devise_suit_pays">La devise suit le pays choisi.</string>
+    <string name="rechercher_pays">Rechercher un pays ou une devise</string>
+    <string name="apercu_montant">Aperçu d\'un montant</string>
+    <string name="utiliser_pays">Utiliser %1$s · %2$s</string>
+    <string name="devise_par_defaut_explication">La devise de votre pays est proposée en premier quand vous créez une tontine.</string>
+    <string name="autre_devise">Autre devise</string>
+    <string name="exemple_montant">ex. %1$s</string>
+
+    <!-- Parametres -->
+    <string name="langue">Langue</string>
+    <string name="theme">Thème</string>
+    <string name="theme_rose">Rose poudré</string>
+    <string name="theme_nuit">Nuit</string>
+    <string name="theme_systeme">Automatique</string>
+    <string name="notifications">Notifications</string>
+    <string name="rappels_paiement">Rappels de paiement</string>
+    <string name="rappels_paiement_sous">La veille de chaque date limite</string>
+    <string name="tester_rappel">Envoyer un rappel de test</string>
+
+    <!-- Notifications -->
+    <string name="canal_rappels">Rappels de paiement</string>
+    <string name="canal_rappels_description">Rappels avant la date limite de vos cotisations</string>
+    <string name="rappel_titre">Ronde d\'Or · rappel</string>
+    <string name="rappel_texte">%1$s à payer pour « %2$s » avant le %3$s.</string>
+    <string name="rappel_retard">Cotisation en retard : %1$s pour « %2$s ».</string>
+    <string name="rappel_rien">Aucune cotisation à payer pour le moment.</string>
+
+    <!-- Deverrouillage -->
+    <string name="deverrouiller_titre">Déverrouiller Ronde d\'Or</string>
+    <string name="deverrouiller_sous">Confirmez votre identité avec votre empreinte</string>
+    <string name="touchez_capteur">Touchez le capteur</string>
+    <string name="empreinte_protege">Votre empreinte protège l\'accès à vos tontines et à vos paiements.</string>
+    <string name="utiliser_mot_de_passe">Utiliser mon mot de passe</string>
+
+    <!-- Invitations par courriel -->
+    <string name="invitation_aide">Pas encore de compte ? Ajoutez quand même son courriel : une invitation est créée et vous pourrez la lui envoyer.</string>
+    <string name="mains_invite">%1$d main(s) · invitation en attente</string>
+    <string name="envoyer_invitation">Envoyer l\'invitation</string>
+    <string name="invitation_sujet">Invitation à une tontine sur Ronde d\'Or</string>
+    <string name="invitation_texte">Bonjour,\n\nJe t\'invite à rejoindre la tontine « %1$s » sur l\'application Ronde d\'Or.\n\nPour y participer, installe Ronde d\'Or et crée ton compte avec cette adresse : %2$s. La tontine apparaîtra directement dans ton espace.\n\nÀ bientôt !</string>
+    <string name="aucune_app_courriel">Aucune application de courriel n\'est installée sur ce téléphone.</string>
+    <string name="erreur_courriel">Courriel invalide.</string>
+    <string name="erreur_soi_meme">Vous faites déjà partie de la tontine.</string>
+
+    <!-- Tchat -->
+    <string name="tchat">Tchat</string>
+    <string name="tchat_vide">Aucun message pour l\'instant. Écrivez le premier !</string>
+    <string name="ecrire_message">Écrire un message…</string>
+    <string name="envoyer">Envoyer</string>
+
+    <!-- Payer ma cotisation -->
+    <string name="payer_cotisation">Payer ma cotisation</string>
+    <string name="paiement_resume">%1$s · tour %2$d · limite le %3$s</string>
+    <string name="paiement_pour">À envoyer à %1$s, qui reçoit le pot</string>
+    <string name="paiement_moi_beneficiaire">Vous recevez le pot de ce tour : votre part reste chez vous. Marquez-la simplement comme payée.</string>
+    <string name="methode_interac">Virement Interac</string>
+    <string name="montant">Montant</string>
+    <string name="message_virement">Message à indiquer (référence)</string>
+    <string name="ouvrir_clavier">Ouvrir le clavier du téléphone</string>
+    <string name="jai_envoye">J\'ai envoyé le paiement</string>
+    <string name="marquer_payee">Marquer comme payée</string>
+    <string name="paiement_explication">L\'argent va directement au bénéficiaire : il ne passe jamais par Ronde d\'Or. L\'organisatrice confirme ensuite la réception.</string>
+    <string name="copie">Copié</string>
+    <string name="copier">Copier : %1$s</string>
+
+    <!-- Recevoir mes paiements (profil) -->
+    <string name="recevoir_paiements">Recevoir mes paiements</string>
+    <string name="recevoir_explication">Quand c\'est votre tour, les membres vous envoient leur cotisation avec le moyen choisi ici. Les moyens proposés dépendent de votre pays.</string>
+    <string name="non_renseigne">Non renseigné</string>
+
+    <!-- Guide « Comment ça marche ? » -->
+    <string name="guide_etape">Étape %1$d sur %2$d</string>
+    <string name="guide_titre1">Une tontine, c\'est quoi ?</string>
+    <string name="guide_texte1">Un groupe de personnes de confiance qui met de l\'argent en commun, à intervalle régulier : chaque semaine, chaque mois…</string>
+    <string name="guide_titre2">Chacun cotise le même montant</string>
+    <string name="guide_texte2">À chaque tour, chaque membre verse sa cotisation. Un membre peut prendre plusieurs « mains » s\'il veut cotiser et recevoir plusieurs fois.</string>
+    <string name="guide_titre3">Un bénéficiaire par tour</string>
+    <string name="guide_texte3">À chaque tour, une personne reçoit tout le pot. L\'ordre est fixé à l\'avance ou tiré au sort, et tout le monde reçoit une fois.</string>
+    <string name="guide_titre4">Payer en un geste</string>
+    <string name="guide_texte4">Chacun paie avec le moyen de son pays : Interac au Canada, Orange Money, Wave, MTN MoMo ou Airtel Money en Afrique, Wero en France… L\'organisatrice confirme chaque paiement.</string>
+    <string name="guide_titre5">Rien n\'est oublié</string>
+    <string name="guide_texte5">Le calendrier affiche les dates limites, un rappel arrive la veille, et le tchat garde tout le groupe en contact.</string>
+    <string name="suivant">Suivant</string>
+    <string name="compris">J\'ai compris</string>
+
+    <!-- Moyens de paiement selon le pays -->
+    <string name="moyen_etape1">Ouvrez %1$s (application ou code de votre opérateur) et envoyez le montant ici :</string>
+    <string name="moyen_etape2">Après l\'envoi, revenez ici et touchez « J\'ai envoyé le paiement ».</string>
+    <string name="moyen_absent">%1$s n\'a pas encore indiqué comment recevoir son pot. Demandez-lui dans le tchat de la tontine.</string>
+    <string name="identifiant_courriel">Courriel</string>
+    <string name="identifiant_telephone">Numéro de téléphone</string>
+    <string name="identifiant_texte">Identifiant ou coordonnées</string>
+    <string name="moyen_reception">Moyen de réception</string>
+    <string name="moyens_du_pays">Moyens proposés pour : %1$s</string>
+    <string name="changer_pays_moyens">Pour voir les moyens d\'un autre pays, changez votre pays dans « Pays et devise ».</string>
+
+    <!-- Paiement entre deux pays -->
+    <string name="paiement_international">%1$s reçoit ce tour depuis un autre pays (%2$s) : votre moyen de paiement local risque de ne pas fonctionner vers ce pays. Utilisez un service de transfert international qui livre sur %3$s, ou convenez d\'une autre solution dans le tchat.</string>
+    <string name="son_moyen">son moyen de réception</string>
+
+    <!-- Ecrans de la maquette (22 ecrans) -->
+    <string name="a_faire">À faire</string>
+    <string name="a_l_instant">à l\'instant</string>
+    <string name="a_propos">À propos</string>
+    <string name="a_propos_texte">Ronde d\'Or v1.0\nApplication de gestion de tontines.\nProjet final 420-DA4-AS, Collège LaSalle.</string>
+    <string name="accueil_texte">Cotisez, suivez chaque tour et recevez votre pot avec vos proches, où que vous soyez.</string>
+    <string name="accueil_titre">Votre tontine, simple et transparente.</string>
+    <string name="apparence">Apparence</string>
+    <string name="apparence_sous">Choisissez les couleurs de l\'application</string>
+    <string name="apple_non_configure">La connexion avec Apple demande un compte développeur Apple : elle n\'est pas activée.</string>
+    <string name="aucune_notification">Aucune notification pour le moment</string>
+    <string name="aucune_tontine_suivi">Créez ou rejoignez une tontine pour voir son suivi ici.</string>
+    <string name="avant_le">avant le %1$s</string>
+    <string name="bandeau_calendrier_titre">Chaque tour, chaque date</string>
+    <string name="bandeau_inviter_sous">Partagez le code ou faites scanner le QR code</string>
+    <string name="bandeau_inviter_titre">Agrandissez le cercle</string>
+    <string name="bandeau_membres_sous">Ceux qui font tourner la ronde</string>
+    <string name="bandeau_membres_titre">Votre cercle de confiance</string>
+    <string name="bandeau_paiements_titre">Suivi des cotisations</string>
+    <string name="bandeau_tirage_sous">Un ordre juste, choisi au hasard</string>
+    <string name="bandeau_tirage_titre">Qui reçoit en premier ?</string>
+    <string name="calendrier_des_tours">Calendrier des tours</string>
+    <string name="changer">Changer</string>
+    <string name="changer_mot_de_passe">Changer le mot de passe</string>
+    <string name="choisir_pays">Choisir un pays</string>
+    <string name="code_expire">Valide jusqu\'au %1$s</string>
+    <string name="code_invitation">Code d\'invitation</string>
+    <string name="code_recu">Code reçu</string>
+    <string name="conditions_debut">En continuant, vous acceptez les </string>
+    <string name="conditions_et"> et la </string>
+    <string name="conditions_utilisation">conditions d\'utilisation</string>
+    <string name="continent_afrique">Afrique</string>
+    <string name="continent_amerique">Amériques</string>
+    <string name="continent_asie">Asie</string>
+    <string name="continent_europe">Europe</string>
+    <string name="copier_code">Copier le code</string>
+    <string name="date_premier_tour">Date du premier tour</string>
+    <string name="deja_un_compte">J\'ai déjà un compte</string>
+    <string name="devise_par_defaut">Devise par défaut</string>
+    <string name="discussion">Discussion</string>
+    <string name="empreinte_visage">Empreinte ou visage</string>
+    <string name="en_attente_court">en attente</string>
+    <string name="en_attente_titre">En attente</string>
+    <string name="envoyer_code">Envoyer le code</string>
+    <string name="especes">Espèces</string>
+    <string name="google_erreur">La connexion avec Google a échoué. Réessayez.</string>
+    <string name="google_non_configure">La connexion avec Google n\'est pas encore configurée.</string>
+    <string name="huit_caracteres">8 caractères minimum</string>
+    <string name="il_y_a_h">il y a %1$d h</string>
+    <string name="il_y_a_min">il y a %1$d min</string>
+    <string name="invitation_partage">Rejoins ma tontine « %1$s » sur Ronde d\'Or ! Dans l\'application, touche « Rejoindre avec un code » et entre : %2$s</string>
+    <string name="inviter">Inviter</string>
+    <string name="inviter_membre">Inviter un membre</string>
+    <string name="jours_maj">Jours</string>
+    <string name="lancer_tirage">Lancer le tirage</string>
+    <string name="langue_anglais">Anglais</string>
+    <string name="langue_francais">Français</string>
+    <string name="langue_sous">Langue de l\'application</string>
+    <string name="limite">Limite</string>
+    <string name="mes_statistiques">Mes statistiques</string>
+    <string name="messages_notif">Messages</string>
+    <string name="mode">Mode</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_clair">Clair</string>
+    <string name="mode_sombre">Sombre</string>
+    <string name="mot_de_passe_actuel">Mot de passe actuel</string>
+    <string name="mot_de_passe_change">Mot de passe changé.</string>
+    <string name="mot_de_passe_oublie">Mot de passe oublié ?</string>
+    <string name="mot_de_passe_oublie_titre">Mot de passe oublié</string>
+    <string name="n_mains">%1$d main(s)</string>
+    <string name="n_membres">%1$d membres</string>
+    <string name="n_rondes">%1$d rondes</string>
+    <string name="nom_complet">Nom complet</string>
+    <string name="notif_a_payer">Cotisation à payer : %1$s</string>
+    <string name="notif_ajout">%1$s vous a ajouté(e) à une tontine</string>
+    <string name="notif_cloture">%1$s a reçu le pot de %2$s</string>
+    <string name="notif_confirme">%1$s a confirmé votre paiement de %2$s</string>
+    <string name="notif_invitation">%1$s a rejoint la tontine</string>
+    <string name="notif_message">Nouveau message de %1$s</string>
+    <string name="notif_signale">%1$s a payé %2$s</string>
+    <string name="nouveau_mot_de_passe">Nouveau mot de passe</string>
+    <string name="nouveautes">Nouveautés</string>
+    <string name="nouvel_ordre">Nouvel ordre</string>
+    <string name="ou_continuer_avec">ou continuer avec</string>
+    <string name="oubli_etape1">Entrez votre courriel : nous vous enverrons un code à 6 chiffres.</string>
+    <string name="oubli_etape2">Entrez le code envoyé à %1$s et votre nouveau mot de passe.</string>
+    <string name="oubli_termine">Mot de passe changé. Vous pouvez vous connecter.</string>
+    <string name="palette_bleu">Bleu nuit et or</string>
+    <string name="palette_emeraude">Émeraude</string>
+    <string name="palette_lilas">Lilas</string>
+    <string name="palette_rose">Rose poudré</string>
+    <string name="partager_lien">Partager le lien</string>
+    <string name="partager_recu">Partager le reçu</string>
+    <string name="pays">Pays</string>
+    <string name="politique_confidentialite">politique de confidentialité</string>
+    <string name="rappels_cotisation">Rappels de cotisation</string>
+    <string name="recent">Récent</string>
+    <string name="recoit_le_pot">%1$s reçoit le pot</string>
+    <string name="recu_confirme_par">Confirmé par</string>
+    <string name="recu_date">Date</string>
+    <string name="recu_de">De</string>
+    <string name="recu_mode">Mode de paiement</string>
+    <string name="recu_partage">Reçu Ronde d\'Or : %1$s a payé %2$s à %3$s (%4$s, tour %5$d). Référence : %6$s</string>
+    <string name="recu_pour">Pour</string>
+    <string name="recu_sous">%1$s · tour %2$d</string>
+    <string name="recu_titre">Reçu de paiement</string>
+    <string name="reference">Référence</string>
+    <string name="rejoindre_avec_code">Rejoindre avec un code</string>
+    <string name="rejoindre_court">Rejoindre</string>
+    <string name="rejoindre_explication">Entrez le code reçu de l\'organisatrice (ex. RD-7K2QX).</string>
+    <string name="relancer">Relancer</string>
+    <string name="relancer_tirage">Relancer le tirage</string>
+    <string name="role_organisatrice">Organisatrice</string>
+    <string name="rythme_jour">Chaque jour</string>
+    <string name="rythme_jours">Tous les %1$d jours</string>
+    <string name="rythme_semaine">Chaque semaine</string>
+    <string name="rythme_semaines">Toutes les %1$d semaines</string>
+    <string name="securite">Sécurité</string>
+    <string name="semaines_maj">Semaines</string>
+    <string name="stat_a_confirmer">À confirmer</string>
+    <string name="stat_confirmees_n">Cotisations confirmées : %1$d</string>
+    <string name="stat_en_retard">En retard</string>
+    <string name="stat_organisees_n">Tontines organisées : %1$d</string>
+    <string name="stat_recu">Reçu</string>
+    <string name="stat_rondes">Tontines : %1$d</string>
+    <string name="tirage_au_sort">Tirage au sort</string>
+    <string name="tirage_au_sort_court">Tirage</string>
+    <string name="tirage_confirmation">L\'ordre des bénéficiaires sera tiré au hasard. Tous les membres verront le nouvel ordre.</string>
+    <string name="tirage_explication">Possible tant qu\'aucun paiement n\'est confirmé.</string>
+    <string name="tirage_impossible">Le tirage n\'est plus possible : des paiements sont déjà confirmés.</string>
+    <string name="tours_sur">%1$d tours sur %2$d terminés</string>
+    <string name="tous_les">Tous les</string>
+    <string name="tout_lire">Tout marquer comme lu</string>
+    <string name="virement">Virement</string>
+    <string name="voir_recu">Voir le reçu</string>
+    <string name="environ_pour_vous">≈ %1$s pour vous</string>
+    <string name="taux_indicatif">Conversion indicative (taux du %1$s). Le service de transfert applique son propre taux et ses frais.</string>
 </resources>

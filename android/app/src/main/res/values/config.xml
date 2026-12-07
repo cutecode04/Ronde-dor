@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Identifiant client OAuth "Application Web" de Google Cloud
+        (le meme que la variable RONDE_DOR_GOOGLE_CLIENT_ID du serveur).
+        Vide = la connexion Google affiche "non configuree".
+    -->
+    <string name="google_web_client_id" translatable="false">306308495530-vtm8asllgag6gkrle2lh4r5eodem26k9.apps.googleusercontent.com</string>
+</resources>

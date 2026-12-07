@@ -70,6 +70,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.bernadine.rondedor.R
 import com.bernadine.rondedor.ui.theme.BrunOr
 import com.bernadine.rondedor.ui.theme.Info
+import com.bernadine.rondedor.ui.theme.LocalPaletteRonde
 import com.bernadine.rondedor.ui.theme.Or
 import com.bernadine.rondedor.ui.theme.OrClair
 import com.bernadine.rondedor.ui.theme.OrFonce
@@ -90,11 +91,17 @@ import kotlin.random.Random
  * d'accessibilite "Supprimer les animations".
  * ================================================================ */
 
-/** Degrade rose -> violet des ecrans de marque (lancement, connexion). */
-val DegradeRonde = Brush.verticalGradient(listOf(Color(0xFFF46B9A), Color(0xFFC04FD6), Color(0xFF6A2FC2)))
+/** Degrade des ecrans de marque (lancement, connexion), selon la palette choisie. */
+val DegradeRonde: Brush
+    @Composable get() = Brush.verticalGradient(LocalPaletteRonde.current.enTete.take(3))
 
-/** Degrade violet nuit des cartes principales. */
-val DegradeNuit = Brush.linearGradient(listOf(Color(0xFF3D1E73), Color(0xFF1F1040)))
+/** Degrade complet du lancement (jusqu'au bas presque noir). */
+val DegradeLancement: Brush
+    @Composable get() = Brush.verticalGradient(LocalPaletteRonde.current.enTete)
+
+/** Degrade sombre des cartes principales (tour en cours, tirage), selon la palette. */
+val DegradeNuit: Brush
+    @Composable get() = LocalPaletteRonde.current.let { Brush.linearGradient(listOf(it.herosHaut, it.herosBas)) }
 
 /** Vrai si les animations du telephone sont activees (accessibilite). */
 @Composable
@@ -247,7 +254,27 @@ private val CouleursAvatar = listOf(
 
 /** Avatar rond avec les initiales du membre. */
 @Composable
-fun Avatar(nom: String, modifier: Modifier = Modifier, taille: Dp = 40.dp, contour: Color = Color.White) {
+fun Avatar(
+    nom: String,
+    modifier: Modifier = Modifier,
+    taille: Dp = 40.dp,
+    contour: Color = Color.White,
+    utilisateurId: Int? = null
+) {
+    // Photo du membre (chargee une fois depuis le serveur), sinon ses initiales
+    if (utilisateurId != null) {
+        LaunchedEffect(utilisateurId) { PhotosMembres.charger(utilisateurId) }
+    }
+    val photo = utilisateurId?.let { PhotosMembres.photo(it) }
+    if (photo != null) {
+        androidx.compose.foundation.Image(
+            bitmap = photo,
+            contentDescription = nom,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = modifier.size(taille).clip(CircleShape).border(2.dp, contour, CircleShape)
+        )
+        return
+    }
     val initiales = nom.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
     val fond = CouleursAvatar[(nom.hashCode() and 0x7fffffff) % CouleursAvatar.size]
     Box(
@@ -279,7 +306,8 @@ fun RondeOrbitale(
     participants: List<String>,
     modifier: Modifier = Modifier,
     beneficiaire: String? = null,
-    hauteur: Dp = 200.dp
+    hauteur: Dp = 200.dp,
+    idsParNom: Map<String, Int> = emptyMap()
 ) {
     val anime = animationsActivees()
     val transition = rememberInfiniteTransition(label = "ronde")
@@ -322,19 +350,19 @@ fun RondeOrbitale(
 
         // Derriere la pile
         positions.filter { it.third < 0f }.forEach { (nom, x, z) ->
-            ElementOrbite(nom, nom.isNotEmpty() && nom == beneficiaire, rx * x, ry * z + decalageOrbite, z)
+            ElementOrbite(nom, nom.isNotEmpty() && nom == beneficiaire, rx * x, ry * z + decalageOrbite, z, idsParNom[nom])
         }
         PileDePieces(Modifier.offset(y = flottement.dp), largeur = 88.dp)
         // Devant la pile
         positions.filter { it.third >= 0f }.forEach { (nom, x, z) ->
-            ElementOrbite(nom, nom.isNotEmpty() && nom == beneficiaire, rx * x, ry * z + decalageOrbite, z)
+            ElementOrbite(nom, nom.isNotEmpty() && nom == beneficiaire, rx * x, ry * z + decalageOrbite, z, idsParNom[nom])
         }
     }
 }
 
 /** Un element de la ronde, mis a l'echelle selon sa profondeur. */
 @Composable
-private fun ElementOrbite(nom: String, estBeneficiaire: Boolean, dx: Dp, dy: Dp, profondeur: Float) {
+private fun ElementOrbite(nom: String, estBeneficiaire: Boolean, dx: Dp, dy: Dp, profondeur: Float, utilisateurId: Int? = null) {
     val proximite = (profondeur + 1f) / 2f
     Box(
         Modifier
@@ -348,7 +376,7 @@ private fun ElementOrbite(nom: String, estBeneficiaire: Boolean, dx: Dp, dy: Dp,
         if (nom.isEmpty()) {
             PieceOr(taille = 26.dp, tourner = false)
         } else {
-            Avatar(nom, taille = if (estBeneficiaire) 50.dp else 42.dp, contour = if (estBeneficiaire) Or else Color.White)
+            Avatar(nom, taille = if (estBeneficiaire) 50.dp else 42.dp, contour = if (estBeneficiaire) Or else Color.White, utilisateurId = utilisateurId)
         }
     }
 }
@@ -386,31 +414,60 @@ fun EnTeteMarque(modifier: Modifier = Modifier, hauteur: Dp = 260.dp) {
     }
 }
 
-/** Ecran de lancement anime (au demarrage de l'application). */
+/** Ecran de lancement anime : degrade, pluie de pieces, cercles et piece 3D. */
 @Composable
 fun EcranLancement() {
     val apparition = remember { Animatable(0f) }
     LaunchedEffect(Unit) { apparition.animateTo(1f, tween(900)) }
-    Box(Modifier.fillMaxSize().background(DegradeRonde), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(DegradeLancement), contentAlignment = Alignment.Center) {
+        // Deux cercles concentriques autour de la piece
+        Canvas(Modifier.fillMaxSize()) {
+            val centre = Offset(size.width / 2f, size.height * 0.52f)
+            drawCircle(Color.White.copy(alpha = 0.16f), radius = size.width * 0.42f, center = centre, style = Stroke(1.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = 0.22f), radius = size.width * 0.24f, center = centre, style = Stroke(1.dp.toPx()))
+        }
         PiecesFlottantes(Modifier.fillMaxSize(), nombre = 14)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.graphicsLayer {
+        Box(
+            Modifier.offset(y = (-60).dp).graphicsLayer {
                 alpha = apparition.value
                 scaleX = 0.8f + 0.2f * apparition.value
                 scaleY = 0.8f + 0.2f * apparition.value
             }
-        ) {
-            PieceOr(taille = 124.dp)
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = Color.White)
-            Text(
-                stringResource(R.string.slogan),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.85f)
+        ) { PieceOr(taille = 124.dp) }
+    }
+}
+
+/** Photo en bandeau avec un degrade sombre et un titre (Calendrier, Paiements, Membres...). */
+@Composable
+fun BandeauPhoto(image: Int, titre: String, sousTitre: String, hauteur: Dp = 150.dp) {
+    Box(Modifier.fillMaxWidth().height(hauteur).clip(RoundedCornerShape(24.dp))) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(image),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)))
             )
+        )
+        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+            Text(titre, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(sousTitre, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
         }
     }
+}
+
+/** Carte blanche arrondie avec un fin contour (listes de la maquette). */
+@Composable
+fun CarteBlanche(modifier: Modifier = Modifier, contenu: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth()
+    ) { Column(content = contenu) }
 }
 
 /**
@@ -538,12 +595,15 @@ fun Confettis(modifier: Modifier = Modifier) {
     }
 }
 
-/** Ecran "Paiement confirme" : piece d'or avec un crochet, confettis. */
+/** Ecran "Paiement confirme" : grande piece d'or avec un crochet, confettis, son. */
 @Composable
-fun CelebrationPaiement(nom: String, montant: String, onFermer: () -> Unit) {
+fun CelebrationPaiement(nom: String, montant: String, tour: Int, onFermer: () -> Unit, onVoirRecu: () -> Unit) {
     Dialog(onDismissRequest = onFermer, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val echelle = remember { Animatable(0.3f) }
+        val contexte = LocalContext.current
         LaunchedEffect(Unit) {
+            // Son de piece a l'ouverture de l'ecran (critere 4.4)
+            jouerSonPiece(contexte)
             echelle.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
         }
         Box(
@@ -555,17 +615,20 @@ fun CelebrationPaiement(nom: String, montant: String, onFermer: () -> Unit) {
                 modifier = Modifier.widthIn(max = 420.dp).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // Piece d'or avec un anneau et un crochet
                 Box(
                     modifier = Modifier
-                        .size(140.dp)
+                        .size(150.dp)
                         .graphicsLayer { scaleX = echelle.value; scaleY = echelle.value }
                         .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(OrClair, Or, OrFonce))),
+                        .background(Brush.radialGradient(listOf(OrClair, Or, OrFonce)))
+                        .border(6.dp, OrFonce.copy(alpha = 0.6f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.Check, contentDescription = null, tint = BrunOr, modifier = Modifier.size(80.dp))
+                    Box(Modifier.size(112.dp).border(3.dp, OrClair.copy(alpha = 0.8f), CircleShape))
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = BrunOr, modifier = Modifier.size(82.dp))
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(28.dp))
                 Text(
                     stringResource(R.string.paiement_confirme),
                     style = MaterialTheme.typography.headlineSmall,
@@ -573,7 +636,7 @@ fun CelebrationPaiement(nom: String, montant: String, onFermer: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.paiement_confirme_texte, nom, montant),
+                    stringResource(R.string.paiement_confirme_texte, nom, montant, tour),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -584,6 +647,13 @@ fun CelebrationPaiement(nom: String, montant: String, onFermer: () -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) { Text(stringResource(R.string.retour_ronde)) }
+                Spacer(Modifier.height(12.dp))
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onVoirRecu,
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth().height(54.dp)
+                ) { Text(stringResource(R.string.voir_recu), color = MaterialTheme.colorScheme.primary) }
             }
         }
     }

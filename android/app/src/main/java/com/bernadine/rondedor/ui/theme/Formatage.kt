@@ -7,7 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.bernadine.rondedor.R
 import com.bernadine.rondedor.data.ErreurReseau
+import java.text.DateFormat
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.Currency
 import java.util.Locale
 
@@ -18,11 +20,28 @@ import java.util.Locale
 fun formaterMontant(cents: Long, devise: String): String {
     val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
     try {
-        format.currency = Currency.getInstance(devise)
+        val monnaie = Currency.getInstance(devise)
+        format.currency = monnaie
+        // Nombre de decimales propre a la devise : 2 pour CAD/EUR,
+        // 0 pour le franc CFA (XAF, XOF) ou le yen (ex. 25 000 FCFA)
+        val decimales = monnaie.defaultFractionDigits.coerceAtLeast(0)
+        format.minimumFractionDigits = decimales
+        format.maximumFractionDigits = decimales
     } catch (e: IllegalArgumentException) {
         // Code de devise inconnu : on garde la devise par defaut
     }
     return format.format(cents / 100.0)
+}
+
+/**
+ * Formate une date de l'API (AAAA-MM-JJ) dans la langue de l'application :
+ * "12 déc. 2026" en francais, "Dec 12, 2026" en anglais.
+ */
+fun formaterDate(iso: String): String = try {
+    val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso.take(10))
+    if (date == null) iso else DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(date)
+} catch (e: Exception) {
+    iso
 }
 
 /** Message a afficher : ressource traduite (ex. erreur reseau) ou texte de l'API. */

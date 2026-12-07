@@ -40,7 +40,7 @@
     <string name="total_confirme">Confirmed: %1$s of %2$s</string>
     <string name="cotisations">Contributions</string>
     <string name="cotisation_ligne">%1$s · share %2$d</string>
-    <string name="bouton_jai_paye">I paid</string>
+    <string name="bouton_jai_paye">Pay</string>
     <string name="bouton_confirmer">Confirm</string>
     <string name="bouton_cloturer">Close the round</string>
     <string name="cloture_impossible">All contributions must be confirmed.</string>
@@ -105,10 +105,309 @@
     <string name="tour_numero">Round %1$d</string>
     <string name="cloture">Closed</string>
     <string name="paiement_confirme">Payment confirmed</string>
-    <string name="paiement_confirme_texte">%1$s\'s contribution (%2$s) is confirmed.</string>
+    <string name="paiement_confirme_texte">%1$s\'s contribution (%2$s) for round %3$d is confirmed.</string>
     <string name="retour_ronde">Back to the round</string>
     <string name="creation_sous">Set the rules, then add the members.</string>
     <string name="section_informations">Details</string>
     <string name="section_cotisation">Contribution</string>
     <string name="section_rythme">Schedule</string>
+
+    <!-- ===== Additions: bottom bar, tracking, account, platform ===== -->
+    <!-- Bottom bar -->
+    <string name="onglet_tontines">Tontines</string>
+    <string name="onglet_calendrier">Calendar</string>
+    <string name="onglet_paiements">Payments</string>
+    <string name="onglet_profil">Profile</string>
+
+    <!-- Welcome and video -->
+    <string name="bienvenue_titre">Your tontine, clear for everyone</string>
+    <string name="bienvenue_texte">Who pays, who receives, and when. No more notebooks and group chats.</string>
+    <string name="avantage_membres">Every member follows the round on their phone</string>
+    <string name="avantage_rappels">A reminder before every due date</string>
+    <string name="avantage_confiance">Every payment is confirmed by the organizer</string>
+    <string name="commencer">Get started</string>
+    <string name="comment_ca_marche">How does it work?</string>
+
+    <!-- Calendar -->
+    <string name="calendrier_sous">Your due dates across all your tontines.</string>
+    <string name="mois_precedent">Previous month</string>
+    <string name="mois_suivant">Next month</string>
+    <string name="prochaines_dates">Upcoming due dates</string>
+    <string name="dates_du_jour">On %1$s</string>
+    <string name="aucune_echeance">No upcoming due date.</string>
+    <string name="tontine_tour">%1$s · round %2$d</string>
+    <string name="beneficiaire_du_tour">%1$s receives the pot</string>
+    <string name="a_payer">to pay</string>
+    <string name="a_jour">Up to date</string>
+
+    <!-- Payments -->
+    <string name="reste_a_payer">Left to pay</string>
+    <string name="rien_a_payer">Nothing to pay</string>
+    <string name="resume_paiements">%1$d confirmed · %2$d to pay</string>
+    <string name="filtre_a_payer">To pay</string>
+    <string name="filtre_toutes">All</string>
+    <string name="tout_est_paye">Everything is paid. Well done!</string>
+    <string name="aucune_cotisation">No contribution yet.</string>
+    <string name="main_limite">Share %1$d · due %2$s</string>
+
+    <!-- History (timeline) -->
+    <string name="tours_clotures">rounds closed</string>
+    <string name="pot_par_tour">pot per round</string>
+    <string name="statut_tour_en_cours">In progress</string>
+    <string name="statut_tour_a_venir">Upcoming</string>
+    <string name="recoit_le">%1$s receives %2$s · due %3$s</string>
+    <string name="a_recu_le">%1$s received %2$s on %3$s</string>
+    <string name="confirmees_sur">%1$d of %2$d contributions confirmed</string>
+
+    <!-- Profile -->
+    <string name="photo_profil">Profile photo</string>
+    <string name="changer_photo">Change photo</string>
+    <string name="modifier_nom">Edit my name</string>
+    <string name="stat_organisees">tontine(s) organized</string>
+    <string name="stat_confirmees">contribution(s) confirmed</string>
+    <string name="parametres">Settings</string>
+    <string name="verrou_empreinte">Fingerprint lock</string>
+    <string name="verrou_empreinte_sous">Asked when the app is reopened</string>
+    <string name="empreinte_indisponible">No fingerprint enrolled on this phone</string>
+    <string name="activer_empreinte">Turn on the lock</string>
+
+    <!-- Country and currency -->
+    <string name="pays_et_devise">Country and currency</string>
+    <string name="devise_suit_pays">The currency follows the selected country.</string>
+    <string name="rechercher_pays">Search for a country or a currency</string>
+    <string name="apercu_montant">Amount preview</string>
+    <string name="utiliser_pays">Use %1$s · %2$s</string>
+    <string name="devise_par_defaut_explication">Your country\'s currency is suggested first when you create a tontine.</string>
+    <string name="autre_devise">Other currency</string>
+    <string name="exemple_montant">e.g. %1$s</string>
+
+    <!-- Settings -->
+    <string name="langue">Language</string>
+    <string name="theme">Theme</string>
+    <string name="theme_rose">Powder pink</string>
+    <string name="theme_nuit">Night</string>
+    <string name="theme_systeme">Automatic</string>
+    <string name="notifications">Notifications</string>
+    <string name="rappels_paiement">Payment reminders</string>
+    <string name="rappels_paiement_sous">The day before each due date</string>
+    <string name="tester_rappel">Send a test reminder</string>
+
+    <!-- Notifications -->
+    <string name="canal_rappels">Payment reminders</string>
+    <string name="canal_rappels_description">Reminders before your contributions are due</string>
+    <string name="rappel_titre">Ronde d\'Or · reminder</string>
+    <string name="rappel_texte">%1$s to pay for “%2$s” before %3$s.</string>
+    <string name="rappel_retard">Late contribution: %1$s for “%2$s”.</string>
+    <string name="rappel_rien">Nothing to pay at the moment.</string>
+
+    <!-- Unlock -->
+    <string name="deverrouiller_titre">Unlock Ronde d\'Or</string>
+    <string name="deverrouiller_sous">Confirm your identity with your fingerprint</string>
+    <string name="touchez_capteur">Touch the sensor</string>
+    <string name="empreinte_protege">Your fingerprint protects access to your tontines and payments.</string>
+    <string name="utiliser_mot_de_passe">Use my password</string>
+
+    <!-- Email invitations -->
+    <string name="invitation_aide">No account yet? Add their email anyway: an invitation is created and you can send it to them.</string>
+    <string name="mains_invite">%1$d share(s) · invitation pending</string>
+    <string name="envoyer_invitation">Send the invitation</string>
+    <string name="invitation_sujet">Invitation to a tontine on Ronde d\'Or</string>
+    <string name="invitation_texte">Hi,\n\nI\'m inviting you to join the tontine “%1$s” on the Ronde d\'Or app.\n\nTo take part, install Ronde d\'Or and create your account with this address: %2$s. The tontine will appear right away in your space.\n\nSee you soon!</string>
+    <string name="aucune_app_courriel">No email app is installed on this phone.</string>
+    <string name="erreur_courriel">Invalid email.</string>
+    <string name="erreur_soi_meme">You are already part of the tontine.</string>
+
+    <!-- Chat -->
+    <string name="tchat">Chat</string>
+    <string name="tchat_vide">No messages yet. Write the first one!</string>
+    <string name="ecrire_message">Write a message…</string>
+    <string name="envoyer">Send</string>
+
+    <!-- Pay my contribution -->
+    <string name="payer_cotisation">Pay my contribution</string>
+    <string name="paiement_resume">%1$s · round %2$d · due %3$s</string>
+    <string name="paiement_pour">Send to %1$s, who receives the pot</string>
+    <string name="paiement_moi_beneficiaire">You receive the pot this round: keep your share. Just mark it as paid.</string>
+    <string name="methode_interac">Interac e-Transfer</string>
+    <string name="montant">Amount</string>
+    <string name="message_virement">Message to include (reference)</string>
+    <string name="ouvrir_clavier">Open the phone dialer</string>
+    <string name="jai_envoye">I sent the payment</string>
+    <string name="marquer_payee">Mark as paid</string>
+    <string name="paiement_explication">The money goes straight to the recipient: it never goes through Ronde d\'Or. The organizer then confirms it was received.</string>
+    <string name="copie">Copied</string>
+    <string name="copier">Copy: %1$s</string>
+
+    <!-- Receive my payments (profile) -->
+    <string name="recevoir_paiements">Receive my payments</string>
+    <string name="recevoir_explication">When it is your turn, members send you their contribution with the method chosen here. The methods offered depend on your country.</string>
+    <string name="non_renseigne">Not set</string>
+
+    <!-- "How does it work?" guide -->
+    <string name="guide_etape">Step %1$d of %2$d</string>
+    <string name="guide_titre1">What is a tontine?</string>
+    <string name="guide_texte1">A group of trusted people who pool money at regular intervals: every week, every month…</string>
+    <string name="guide_titre2">Everyone pays the same amount</string>
+    <string name="guide_texte2">Each round, every member pays their contribution. A member can take several “shares” to pay and receive several times.</string>
+    <string name="guide_titre3">One recipient per round</string>
+    <string name="guide_texte3">Each round, one person receives the whole pot. The order is set in advance or drawn at random, and everyone receives once.</string>
+    <string name="guide_titre4">Pay in one tap</string>
+    <string name="guide_texte4">Everyone pays with their country\'s method: Interac in Canada, Orange Money, Wave, MTN MoMo or Airtel Money in Africa, Wero in France… The organizer confirms every payment.</string>
+    <string name="guide_titre5">Nothing is forgotten</string>
+    <string name="guide_texte5">The calendar shows due dates, a reminder arrives the day before, and the chat keeps the whole group in touch.</string>
+    <string name="suivant">Next</string>
+    <string name="compris">Got it</string>
+
+    <!-- Moyens de paiement selon le pays -->
+    <string name="moyen_etape1">Open %1$s (app or your carrier\'s code) and send the amount here:</string>
+    <string name="moyen_etape2">After sending, come back here and tap “I sent the payment”.</string>
+    <string name="moyen_absent">%1$s has not said how to receive the pot yet. Ask them in the tontine chat.</string>
+    <string name="identifiant_courriel">Email</string>
+    <string name="identifiant_telephone">Phone number</string>
+    <string name="identifiant_texte">ID or banking details</string>
+    <string name="moyen_reception">Payment method</string>
+    <string name="moyens_du_pays">Methods available in: %1$s</string>
+    <string name="changer_pays_moyens">To see another country\'s methods, change your country in “Country and currency”.</string>
+
+    <!-- Paiement entre deux pays -->
+    <string name="paiement_international">%1$s receives this round from another country (%2$s): your local payment method may not work to that country. Use an international money transfer service that delivers to %3$s, or agree on another option in the chat.</string>
+    <string name="son_moyen">their payment method</string>
+
+    <!-- Ecrans de la maquette (22 ecrans) -->
+    <string name="a_faire">To do</string>
+    <string name="a_l_instant">just now</string>
+    <string name="a_propos">About</string>
+    <string name="a_propos_texte">Ronde d\'Or v1.0\nA rotating savings (tontine) manager.\nFinal project 420-DA4-AS, Collège LaSalle.</string>
+    <string name="accueil_texte">Contribute, follow every round and receive your pot with your loved ones, wherever you are.</string>
+    <string name="accueil_titre">Your tontine, simple and transparent.</string>
+    <string name="apparence">Appearance</string>
+    <string name="apparence_sous">Choose the app\'s colours</string>
+    <string name="apple_non_configure">Sign in with Apple requires an Apple developer account: it is not enabled.</string>
+    <string name="aucune_notification">No notifications yet</string>
+    <string name="aucune_tontine_suivi">Create or join a tontine to follow it here.</string>
+    <string name="avant_le">before %1$s</string>
+    <string name="bandeau_calendrier_titre">Every round, every date</string>
+    <string name="bandeau_inviter_sous">Share the code or let them scan the QR code</string>
+    <string name="bandeau_inviter_titre">Grow the circle</string>
+    <string name="bandeau_membres_sous">The people who keep the circle turning</string>
+    <string name="bandeau_membres_titre">Your circle of trust</string>
+    <string name="bandeau_paiements_titre">Contribution tracking</string>
+    <string name="bandeau_tirage_sous">A fair order, chosen at random</string>
+    <string name="bandeau_tirage_titre">Who receives first?</string>
+    <string name="calendrier_des_tours">Round calendar</string>
+    <string name="changer">Change</string>
+    <string name="changer_mot_de_passe">Change password</string>
+    <string name="choisir_pays">Choose a country</string>
+    <string name="code_expire">Valid until %1$s</string>
+    <string name="code_invitation">Invitation code</string>
+    <string name="code_recu">Code received</string>
+    <string name="conditions_debut">By continuing, you accept the </string>
+    <string name="conditions_et"> and the </string>
+    <string name="conditions_utilisation">terms of use</string>
+    <string name="continent_afrique">Africa</string>
+    <string name="continent_amerique">Americas</string>
+    <string name="continent_asie">Asia</string>
+    <string name="continent_europe">Europe</string>
+    <string name="copier_code">Copy code</string>
+    <string name="date_premier_tour">First round date</string>
+    <string name="deja_un_compte">I already have an account</string>
+    <string name="devise_par_defaut">Default currency</string>
+    <string name="discussion">Chat</string>
+    <string name="empreinte_visage">Fingerprint or face</string>
+    <string name="en_attente_court">pending</string>
+    <string name="en_attente_titre">Pending</string>
+    <string name="envoyer_code">Send code</string>
+    <string name="especes">Cash</string>
+    <string name="google_erreur">Google sign-in failed. Try again.</string>
+    <string name="google_non_configure">Google sign-in is not configured yet.</string>
+    <string name="huit_caracteres">At least 8 characters</string>
+    <string name="il_y_a_h">%1$d h ago</string>
+    <string name="il_y_a_min">%1$d min ago</string>
+    <string name="invitation_partage">Join my tontine \"%1$s\" on Ronde d\'Or! In the app, tap \"Join with a code\" and enter: %2$s</string>
+    <string name="inviter">Invite</string>
+    <string name="inviter_membre">Invite a member</string>
+    <string name="jours_maj">Days</string>
+    <string name="lancer_tirage">Start the draw</string>
+    <string name="langue_anglais">English</string>
+    <string name="langue_francais">French</string>
+    <string name="langue_sous">App language</string>
+    <string name="limite">Due</string>
+    <string name="mes_statistiques">My statistics</string>
+    <string name="messages_notif">Messages</string>
+    <string name="mode">Mode</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_clair">Light</string>
+    <string name="mode_sombre">Dark</string>
+    <string name="mot_de_passe_actuel">Current password</string>
+    <string name="mot_de_passe_change">Password changed.</string>
+    <string name="mot_de_passe_oublie">Forgot password?</string>
+    <string name="mot_de_passe_oublie_titre">Forgot password</string>
+    <string name="n_mains">%1$d hand(s)</string>
+    <string name="n_membres">%1$d members</string>
+    <string name="n_rondes">%1$d circles</string>
+    <string name="nom_complet">Full name</string>
+    <string name="notif_a_payer">Contribution due: %1$s</string>
+    <string name="notif_ajout">%1$s added you to a tontine</string>
+    <string name="notif_cloture">%1$s received the %2$s pot</string>
+    <string name="notif_confirme">%1$s confirmed your %2$s payment</string>
+    <string name="notif_invitation">%1$s joined the tontine</string>
+    <string name="notif_message">New message from %1$s</string>
+    <string name="notif_signale">%1$s paid %2$s</string>
+    <string name="nouveau_mot_de_passe">New password</string>
+    <string name="nouveautes">What\'s new</string>
+    <string name="nouvel_ordre">New order</string>
+    <string name="ou_continuer_avec">or continue with</string>
+    <string name="oubli_etape1">Enter your email: we will send you a 6-digit code.</string>
+    <string name="oubli_etape2">Enter the code sent to %1$s and your new password.</string>
+    <string name="oubli_termine">Password changed. You can sign in.</string>
+    <string name="palette_bleu">Midnight blue &amp; gold</string>
+    <string name="palette_emeraude">Emerald</string>
+    <string name="palette_lilas">Lilac</string>
+    <string name="palette_rose">Powder pink</string>
+    <string name="partager_lien">Share link</string>
+    <string name="partager_recu">Share receipt</string>
+    <string name="pays">Country</string>
+    <string name="politique_confidentialite">privacy policy</string>
+    <string name="rappels_cotisation">Contribution reminders</string>
+    <string name="recent">Recent</string>
+    <string name="recoit_le_pot">%1$s receives the pot</string>
+    <string name="recu_confirme_par">Confirmed by</string>
+    <string name="recu_date">Date</string>
+    <string name="recu_de">From</string>
+    <string name="recu_mode">Payment method</string>
+    <string name="recu_partage">Ronde d\'Or receipt: %1$s paid %2$s to %3$s (%4$s, round %5$d). Reference: %6$s</string>
+    <string name="recu_pour">To</string>
+    <string name="recu_sous">%1$s · round %2$d</string>
+    <string name="recu_titre">Payment receipt</string>
+    <string name="reference">Reference</string>
+    <string name="rejoindre_avec_code">Join with a code</string>
+    <string name="rejoindre_court">Join</string>
+    <string name="rejoindre_explication">Enter the code you got from the organizer (e.g. RD-7K2QX).</string>
+    <string name="relancer">Remind</string>
+    <string name="relancer_tirage">Draw again</string>
+    <string name="role_organisatrice">Organizer</string>
+    <string name="rythme_jour">Every day</string>
+    <string name="rythme_jours">Every %1$d days</string>
+    <string name="rythme_semaine">Every week</string>
+    <string name="rythme_semaines">Every %1$d weeks</string>
+    <string name="securite">Security</string>
+    <string name="semaines_maj">Weeks</string>
+    <string name="stat_a_confirmer">To confirm</string>
+    <string name="stat_confirmees_n">Confirmed contributions: %1$d</string>
+    <string name="stat_en_retard">Late</string>
+    <string name="stat_organisees_n">Tontines organized: %1$d</string>
+    <string name="stat_recu">Received</string>
+    <string name="stat_rondes">Tontines: %1$d</string>
+    <string name="tirage_au_sort">Random draw</string>
+    <string name="tirage_au_sort_court">Draw</string>
+    <string name="tirage_confirmation">The order of recipients will be drawn at random. Every member will see the new order.</string>
+    <string name="tirage_explication">Possible as long as no payment is confirmed.</string>
+    <string name="tirage_impossible">The draw is no longer possible: payments are already confirmed.</string>
+    <string name="tours_sur">%1$d of %2$d rounds done</string>
+    <string name="tous_les">Every</string>
+    <string name="tout_lire">Mark all as read</string>
+    <string name="virement">Bank transfer</string>
+    <string name="voir_recu">View receipt</string>
+    <string name="environ_pour_vous">≈ %1$s for you</string>
+    <string name="taux_indicatif">Approximate conversion (rate of %1$s). The transfer service applies its own rate and fees.</string>
 </resources>
