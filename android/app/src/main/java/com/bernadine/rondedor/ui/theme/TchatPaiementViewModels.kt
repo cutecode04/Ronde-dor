@@ -96,8 +96,16 @@ data class PaiementEtat(
     val chargement: Boolean = false,
     val infos: InfosPaiement? = null,
     val envoiEnCours: Boolean = false,
-    val message: MessageUi? = null
+    val message: MessageUi? = null,
+    // Paiement MTN MoMo directement dans l'application
+    val momoMode: String? = null,      // MTN : "sandbox" ou "simulation"
+    val airtelMode: String? = null,    // Airtel : "simulation"
+    val momoEtape: EtapeMomo = EtapeMomo.AUCUNE,
+    val momoRaison: String? = null
 )
+
+/** Etapes du paiement MTN MoMo affichees dans la fenetre. */
+enum class EtapeMomo { AUCUNE, ENVOI, ATTENTE, REUSSI, ECHEC, DELAI }
 
 /*
  * L'argent ne passe pas par l'application : elle indique a qui
@@ -119,10 +127,51 @@ class PaiementViewModel(private val repo: RondeRepository) : ViewModel() {
                 .onSuccess { infos -> _etat.update { it.copy(chargement = false, infos = infos) } }
                 .onFailure { e -> _etat.update { it.copy(chargement = false, message = e.versMessageUi()) } }
         }
+        // Mode MTN du serveur (sandbox ou simulation), affiche dans la fenetre
+        viewModelScope.launch {
+            repo.modeMomo().onSuccess { m -> _etat.update { it.copy(momoMode = m.mode, airtelMode = m.airtel) } }
+        }
     }
 
     fun fermer() {
+        suivi?.cancel()
         _etat.value = PaiementEtat()
+    }
+
+    private var suivi: Job? = null
+
+    /**
+     * Paiement Mobile Money (MTN MoMo ou Airtel Money) : le serveur envoie la demande, puis
+     * l'application demande l'etat toutes les 3 secondes (2 minutes max).
+     * SUCCESSFUL => la cotisation est deja confirmee par le serveur.
+     */
+    fun payerMomo(numero: String, operateur: String) {
+        val infos = _etat.value.infos ?: return
+        suivi?.cancel()
+        suivi = viewModelScope.launch {
+            _etat.update { it.copy(momoEtape = EtapeMomo.ENVOI, momoRaison = null, message = null) }
+            val demande = repo.payerMomo(infos.cotisationId, numero, operateur).getOrElse { e ->
+                _etat.update { it.copy(momoEtape = EtapeMomo.AUCUNE, message = e.versMessageUi()) }
+                return@launch
+            }
+            _etat.update { it.copy(momoEtape = EtapeMomo.ATTENTE) }
+            repeat(40) {
+                delay(3000)
+                val r = repo.statutMomo(demande.reference).getOrNull() ?: return@repeat
+                when (r.statut) {
+                    "SUCCESSFUL" -> {
+                        _etat.update { it.copy(momoEtape = EtapeMomo.REUSSI) }
+                        apresSignalement()   // l'ecran d'origine se met a jour
+                        return@launch
+                    }
+                    "FAILED" -> {
+                        _etat.update { it.copy(momoEtape = EtapeMomo.ECHEC, momoRaison = r.raison) }
+                        return@launch
+                    }
+                }
+            }
+            _etat.update { it.copy(momoEtape = EtapeMomo.DELAI) }
+        }
     }
 
     /** "J'ai envoye le paiement" : la cotisation passe a "signalee". */

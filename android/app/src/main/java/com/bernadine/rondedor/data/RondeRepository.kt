@@ -196,4 +196,15 @@ class RondeRepository(private val session: SessionStore) {
             null
         }
     }
+
+    // ---------- Paiement MTN Mobile Money ----------
+
+    suspend fun modeMomo() = appeler { api.modeMomo() }
+
+    /** Lance la demande de paiement MTN sur le numero du membre. */
+    suspend fun payerMomo(cotisationId: Int, numero: String, operateur: String) =
+        appeler { api.payerMomo(cotisationId, MomoRequete(numero, operateur)) }
+
+    /** Etat de la demande : PENDING, SUCCESSFUL ou FAILED. */
+    suspend fun statutMomo(reference: String) = appeler { api.statutMomo(reference) }
 }

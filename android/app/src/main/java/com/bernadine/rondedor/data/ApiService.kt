@@ -118,4 +118,14 @@ interface ApiService {
 
     @POST("api/auth/google")
     suspend fun connexionGoogle(@Body requete: GoogleRequete): Response<ConnexionReponse>
+
+    // ---------- Paiement MTN Mobile Money ----------
+    @GET("api/momo/mode")
+    suspend fun modeMomo(): Response<MomoMode>
+
+    @POST("api/cotisations/{id}/momo")
+    suspend fun payerMomo(@Path("id") cotisationId: Int, @Body requete: MomoRequete): Response<MomoReponse>
+
+    @GET("api/momo/{reference}")
+    suspend fun statutMomo(@Path("reference") reference: String): Response<MomoReponse>
 }

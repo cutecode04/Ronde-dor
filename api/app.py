@@ -13,6 +13,9 @@ import secrets
 import smtplib
 import urllib.request
 import urllib.parse
+import urllib.error
+import uuid
+import base64
 from email.message import EmailMessage
 from datetime import date, datetime, timedelta, timezone
 from functools import wraps
@@ -265,6 +268,31 @@ def creer_tables():
         )
     """)
 
+    # Demandes de paiement MTN Mobile Money (une par essai de paiement)
+    connexion.execute("""
+        CREATE TABLE IF NOT EXISTS paiements_momo (
+            reference TEXT PRIMARY KEY,
+            cotisation_id INTEGER NOT NULL,
+            utilisateur_id INTEGER NOT NULL,
+            numero TEXT NOT NULL,
+            montant_cents INTEGER NOT NULL,
+            devise TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            operateur TEXT NOT NULL DEFAULT 'mtn',
+            statut TEXT NOT NULL DEFAULT 'PENDING'
+                CHECK (statut IN ('PENDING', 'SUCCESSFUL', 'FAILED')),
+            raison TEXT,
+            transaction_id TEXT,
+            date_creation TEXT NOT NULL,
+            date_maj TEXT,
+            FOREIGN KEY (cotisation_id) REFERENCES cotisations(id),
+            FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id)
+        )
+    """)
+    # Base creee avant l'ajout d'Airtel Money : colonne operateur
+    if "operateur" not in [c["name"] for c in connexion.execute("PRAGMA table_info(paiements_momo)")]:
+        connexion.execute("ALTER TABLE paiements_momo ADD COLUMN operateur TEXT NOT NULL DEFAULT 'mtn'")
+
     # Enregistre les changements et ferme la connexion
     connexion.commit()
     connexion.close()
@@ -300,8 +328,9 @@ def inscription():
     courriel = (donnees.get("courriel") or "").strip().lower()
     mot_de_passe = donnees.get("mot_de_passe") or ""
     # Pays (code ISO a 2 lettres) et devise (ISO a 3 lettres) : optionnels
-    pays = (donnees.get("pays") or "CA").strip().upper()
-    devise = (donnees.get("devise") or "CAD").strip().upper()
+    # Version Congo : Congo-Brazzaville et franc CFA par defaut
+    pays = (donnees.get("pays") or "CG").strip().upper()
+    devise = (donnees.get("devise") or "XAF").strip().upper()
 
     # Validation des saisies
     if not codes_valides(pays, devise):
@@ -691,6 +720,277 @@ def confirmer_paiement(cotisation_id):
     return jsonify({"id": cotisation_id, "statut": "confirmee"}), 200
 
 
+# ============================================================
+# PAIEMENT MTN MOBILE MONEY (Congo-Brazzaville)
+#
+# Le membre touche "Payer avec MTN MoMo" : le serveur envoie une
+# demande de paiement (requesttopay) a MTN ; le membre valide sur
+# son telephone avec son code MoMo ; quand MTN repond SUCCESSFUL,
+# la cotisation est confirmee AUTOMATIQUEMENT (plus besoin de
+# l'organisatrice). L'argent arrive sur le compte marchand MTN.
+#
+# Deux modes :
+#  - "sandbox"    : vraie API de test MTN (momodeveloper.mtn.com),
+#                   aucun vrai argent. Il faut la cle d'abonnement
+#                   "Collections" dans RONDE_DOR_MOMO_CLE.
+#  - "simulation" : sans cle, le serveur imite MTN (demo hors ligne).
+#                   Un numero qui finit par 0 simule un refus.
+# La production (vrais FCFA) demandera un compte marchand MTN Congo.
+# ============================================================
+MOMO_URL = os.environ.get("RONDE_DOR_MOMO_URL", "https://sandbox.momodeveloper.mtn.com")
+DOSSIER_API = os.path.dirname(os.path.abspath(__file__))
+_jeton_momo = {"valeur": None, "expire": 0.0}
+
+
+def momo_cle():
+    return os.environ.get("RONDE_DOR_MOMO_CLE", "").strip()
+
+
+def momo_mode():
+    """sandbox si la cle MTN est configuree, sinon simulation."""
+    mode = os.environ.get("RONDE_DOR_MOMO_MODE", "").strip().lower()
+    if mode in ("sandbox", "simulation"):
+        return mode
+    return "sandbox" if momo_cle() else "simulation"
+
+
+def appel_momo(methode, chemin, entetes=None, corps=None):
+    """Appel HTTP vers l'API MTN ; renvoie (code, json ou None)."""
+    donnees = json.dumps(corps).encode() if corps is not None else (b"" if methode == "POST" else None)
+    requete = urllib.request.Request(MOMO_URL + chemin, data=donnees, method=methode)
+    requete.add_header("Ocp-Apim-Subscription-Key", momo_cle())
+    if corps is not None:
+        requete.add_header("Content-Type", "application/json")
+    for cle, valeur in (entetes or {}).items():
+        requete.add_header(cle, valeur)
+    try:
+        with urllib.request.urlopen(requete, timeout=15) as reponse:
+            texte = reponse.read().decode() or "null"
+            return reponse.status, json.loads(texte)
+    except urllib.error.HTTPError as erreur:
+        try:
+            return erreur.code, json.loads(erreur.read().decode() or "null")
+        except ValueError:
+            return erreur.code, None
+
+
+def identifiants_sandbox():
+    """
+    Utilisateur d'API de la sandbox MTN : cree une seule fois, puis garde
+    dans api/momo_sandbox.json (fichier prive, exclu de Git).
+    """
+    fichier = os.path.join(DOSSIER_API, "momo_sandbox.json")
+    if os.path.exists(fichier):
+        with open(fichier, encoding="utf-8") as f:
+            return json.load(f)
+    utilisateur = str(uuid.uuid4())
+    code, _ = appel_momo("POST", "/v1_0/apiuser", {"X-Reference-Id": utilisateur},
+                         {"providerCallbackHost": "localhost"})
+    if code not in (201, 409):
+        raise RuntimeError(f"Creation de l'utilisateur MTN refusee ({code})")
+    code, reponse = appel_momo("POST", f"/v1_0/apiuser/{utilisateur}/apikey")
+    if code != 201 or not reponse:
+        raise RuntimeError(f"Creation de la cle MTN refusee ({code})")
+    identifiants = {"utilisateur": utilisateur, "cle_api": reponse["apiKey"]}
+    with open(fichier, "w", encoding="utf-8") as f:
+        json.dump(identifiants, f)
+    return identifiants
+
+
+def jeton_momo():
+    """Jeton d'acces MTN (valable une heure), garde en memoire."""
+    if _jeton_momo["valeur"] and _jeton_momo["expire"] > datetime.now().timestamp() + 60:
+        return _jeton_momo["valeur"]
+    ids = identifiants_sandbox()
+    auth = base64.b64encode(f"{ids['utilisateur']}:{ids['cle_api']}".encode()).decode()
+    code, reponse = appel_momo("POST", "/collection/token/", {"Authorization": "Basic " + auth})
+    if code != 200 or not reponse:
+        raise RuntimeError(f"Jeton MTN refuse ({code})")
+    _jeton_momo["valeur"] = reponse["access_token"]
+    _jeton_momo["expire"] = datetime.now().timestamp() + int(reponse.get("expires_in", 3600))
+    return _jeton_momo["valeur"]
+
+
+def numero_mtn_valide(numero):
+    """Numero MTN Congo : 06 + 7 chiffres, avec ou sans l'indicatif 242."""
+    chiffres = "".join(ch for ch in numero if ch.isdigit())
+    if chiffres.startswith("242"):
+        chiffres = chiffres[3:]
+    if len(chiffres) == 9 and chiffres.startswith("06"):
+        return "242" + chiffres
+    if momo_mode() == "sandbox" and chiffres.startswith("467331234") and len(chiffres) == 11:
+        return chiffres  # numeros de test officiels de la sandbox MTN
+    return None
+
+
+def numero_airtel_valide(numero):
+    """Numero Airtel Congo : 05 ou 04 + 7 chiffres, avec ou sans l'indicatif 242."""
+    chiffres = "".join(ch for ch in numero if ch.isdigit())
+    if chiffres.startswith("242"):
+        chiffres = chiffres[3:]
+    if len(chiffres) == 9 and chiffres[:2] in ("05", "04"):
+        return "242" + chiffres
+    return None
+
+
+# Les deux operateurs du Congo : nom affiche et code du mode de paiement
+OPERATEURS = {
+    "mtn": {"nom": "MTN MoMo", "code": "mtn_momo", "exemple": "06 123 45 67"},
+    "airtel": {"nom": "Airtel Money", "code": "airtel_money", "exemple": "05 123 45 67"},
+}
+
+
+def mode_operateur(operateur):
+    """MTN : sandbox si une cle est fournie. Airtel : simulation seulement
+    (l'API Airtel Africa demande un compte marchand)."""
+    return momo_mode() if operateur == "mtn" else "simulation"
+
+
+def confirmer_par_momo(connexion, paiement):
+    """La cotisation passe a 'confirmee' et les personnes sont prevenues."""
+    operateur = OPERATEURS.get(paiement["operateur"], OPERATEURS["mtn"])
+    c = connexion.execute("""
+        SELECT c.id, c.statut, c.montant_cents, t.numero AS tour, t.tontine_id,
+               tn.devise, tn.nom AS tontine_nom, u.nom AS payeur
+        FROM cotisations c JOIN tours t ON t.id = c.tour_id
+        JOIN tontines tn ON tn.id = t.tontine_id
+        JOIN utilisateurs u ON u.id = ?
+        WHERE c.id = ?
+    """, (paiement["utilisateur_id"], paiement["cotisation_id"])).fetchone()
+    if c is None or c["statut"] == "confirmee":
+        return
+    connexion.execute("""
+        UPDATE cotisations SET statut = 'confirmee', mode_paiement = ?,
+               date_signalement = COALESCE(date_signalement, ?), date_confirmation = ?
+        WHERE id = ?
+    """, (operateur["code"], maintenant(), maintenant(), c["id"]))
+    donnees = {"nom": operateur["nom"], "montant_cents": c["montant_cents"], "devise": c["devise"],
+               "tontine": c["tontine_nom"], "tour": c["tour"]}
+    notifier(connexion, paiement["utilisateur_id"], "paiement_confirme", donnees, c["tontine_id"])
+    organisatrices = connexion.execute(
+        "SELECT utilisateur_id FROM membres WHERE tontine_id = ? AND role = 'organisateur' AND utilisateur_id != ?",
+        (c["tontine_id"], paiement["utilisateur_id"])).fetchall()
+    for o in organisatrices:
+        notifier(connexion, o["utilisateur_id"], "paiement_signale",
+                 {**donnees, "nom": c["payeur"]}, c["tontine_id"])
+
+
+@app.route("/api/momo/mode", methods=["GET"])
+@jeton_requis
+def mode_momo():
+    """Indique a l'application le mode de chaque operateur (sandbox ou simulation)."""
+    return jsonify({"mode": momo_mode(), "airtel": mode_operateur("airtel")}), 200
+
+
+# ------------------------------------------------------------
+# POST /api/cotisations/<id>/momo
+#   {"numero": "06 123 45 67", "operateur": "mtn"}   ou "airtel" (05 / 04)
+# Lance le paiement Mobile Money de MA cotisation.
+# ------------------------------------------------------------
+@app.route("/api/cotisations/<int:cotisation_id>/momo", methods=["POST"])
+@jeton_requis
+def payer_momo(cotisation_id):
+    corps = request.get_json(silent=True) or {}
+    operateur = str(corps.get("operateur") or "mtn").lower()
+    if operateur not in OPERATEURS:
+        return jsonify({"erreur": "Operateur inconnu (mtn ou airtel)"}), 400
+    valider = numero_mtn_valide if operateur == "mtn" else numero_airtel_valide
+    numero = valider(str(corps.get("numero", "")))
+    if numero is None:
+        return jsonify({"erreur": f"Numero {OPERATEURS[operateur]['nom']} invalide "
+                                  f"(ex. {OPERATEURS[operateur]['exemple']})"}), 400
+    connexion = connexion_db()
+    try:
+        c = infos_cotisation(connexion, cotisation_id)
+        if c is None:
+            return jsonify({"erreur": "Cotisation introuvable"}), 404
+        if c["proprietaire_id"] != g.utilisateur_id:
+            return jsonify({"erreur": "Ce n'est pas votre cotisation"}), 403
+        if c["statut_tour"] != "en_cours" or c["statut"] not in ("en_attente", "en_retard", "signalee"):
+            return jsonify({"erreur": "Cette cotisation ne peut pas etre payee"}), 400
+        ligne = connexion.execute("""
+            SELECT c.montant_cents, tn.devise, tn.nom, t.numero
+            FROM cotisations c JOIN tours t ON t.id = c.tour_id JOIN tontines tn ON tn.id = t.tontine_id
+            WHERE c.id = ?""", (cotisation_id,)).fetchone()
+        mode = mode_operateur(operateur)
+        reference = str(uuid.uuid4())
+        if mode == "sandbox":
+            # La sandbox MTN n'accepte que l'euro ; en production ce sera "XAF"
+            montant = str(max(1, ligne["montant_cents"] // 100))
+            try:
+                code, _ = appel_momo("POST", "/collection/v1_0/requesttopay", {
+                    "Authorization": "Bearer " + jeton_momo(),
+                    "X-Reference-Id": reference,
+                    "X-Target-Environment": "sandbox",
+                }, {
+                    "amount": montant, "currency": "EUR",
+                    "externalId": f"RDO-C{cotisation_id}",
+                    "payer": {"partyIdType": "MSISDN", "partyId": numero},
+                    "payerMessage": f"Ronde d'Or : {ligne['nom']}, tour {ligne['numero']}",
+                    "payeeNote": f"Cotisation {cotisation_id}",
+                })
+            except (RuntimeError, OSError) as erreur:
+                return jsonify({"erreur": f"MTN MoMo injoignable : {erreur}"}), 502
+            if code != 202:
+                return jsonify({"erreur": f"MTN a refuse la demande ({code})"}), 502
+        connexion.execute("""
+            INSERT INTO paiements_momo (reference, cotisation_id, utilisateur_id, numero, montant_cents,
+                                        devise, mode, operateur, date_creation)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (reference, cotisation_id, g.utilisateur_id, numero, ligne["montant_cents"],
+              ligne["devise"], mode, operateur, maintenant()))
+        connexion.commit()
+    finally:
+        connexion.close()
+    return jsonify({"reference": reference, "statut": "PENDING", "mode": mode, "operateur": operateur}), 202
+
+
+# ------------------------------------------------------------
+# GET /api/momo/<reference>  : etat du paiement (l'application
+# le demande toutes les 3 secondes). SUCCESSFUL => cotisation confirmee.
+# ------------------------------------------------------------
+@app.route("/api/momo/<reference>", methods=["GET"])
+@jeton_requis
+def statut_momo(reference):
+    connexion = connexion_db()
+    try:
+        p = connexion.execute("SELECT * FROM paiements_momo WHERE reference = ?", (reference,)).fetchone()
+        if p is None or p["utilisateur_id"] != g.utilisateur_id:
+            return jsonify({"erreur": "Paiement introuvable"}), 404
+        statut, raison, transaction = p["statut"], p["raison"], p["transaction_id"]
+        if statut == "PENDING":
+            if p["mode"] == "simulation":
+                # Simulation : le "telephone" valide apres le premier controle ;
+                # un numero qui finit par 0 simule un refus du membre.
+                if p["numero"].endswith("0"):
+                    statut, raison = "FAILED", "APPROVAL_REJECTED"
+                else:
+                    statut, transaction = "SUCCESSFUL", "SIM-" + reference[:8]
+            else:
+                try:
+                    code, r = appel_momo("GET", f"/collection/v1_0/requesttopay/{reference}", {
+                        "Authorization": "Bearer " + jeton_momo(), "X-Target-Environment": "sandbox"})
+                except (RuntimeError, OSError):
+                    code, r = 0, None
+                if code == 200 and r:
+                    statut = r.get("status", "PENDING")
+                    if statut not in ("PENDING", "SUCCESSFUL", "FAILED"):
+                        statut = "PENDING"
+                    raison = (r.get("reason") or {}).get("code") if isinstance(r.get("reason"), dict) else r.get("reason")
+                    transaction = r.get("financialTransactionId")
+            if statut != "PENDING":
+                connexion.execute("""
+                    UPDATE paiements_momo SET statut = ?, raison = ?, transaction_id = ?, date_maj = ?
+                    WHERE reference = ?""", (statut, raison, transaction, maintenant(), reference))
+                if statut == "SUCCESSFUL":
+                    confirmer_par_momo(connexion, p)
+                connexion.commit()
+    finally:
+        connexion.close()
+    return jsonify({"reference": reference, "statut": statut, "raison": raison,
+                    "transaction_id": transaction, "cotisation_id": p["cotisation_id"]}), 200
+
+
 # ------------------------------------------------------------
 # PUT /api/tontines/<id>/cloturer-tour  (organisateur)
 # Cloture le tour en cours si toutes ses cotisations sont
@@ -856,7 +1156,7 @@ def inviter_utilisateur():
             # Nom provisoire : la partie avant le @ (ex. "kim" pour kim@exemple.com)
             nom_provisoire = courriel.split("@")[0]
             connexion.execute(
-                "INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash, invite) VALUES (?, ?, '', 1)",
+                "INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash, invite, pays, devise) VALUES (?, ?, '', 1, 'CG', 'XAF')",
                 (nom_provisoire, courriel)
             )
             connexion.commit()
@@ -1931,7 +2231,7 @@ def connexion_google():
         if utilisateur is None:
             # Compte sans mot de passe utilisable : connexion par Google seulement
             curseur = connexion.execute(
-                "INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash) VALUES (?, ?, ?)",
+                "INSERT INTO utilisateurs (nom, courriel, mot_de_passe_hash, pays, devise) VALUES (?, ?, ?, 'CG', 'XAF')",
                 (nom, courriel, generate_password_hash(secrets.token_urlsafe(32))))
             identifiant = curseur.lastrowid
         else:
@@ -1953,4 +2253,5 @@ def connexion_google():
 if __name__ == "__main__":
     creer_tables()
     print("Connexion Google :", "configuree" if lire_client_id_google() else "NON configuree")
+    print("Paiement MTN MoMo : mode", momo_mode(), "· Airtel Money : mode", mode_operateur("airtel"))
     app.run(host="0.0.0.0", port=5000, debug=True)

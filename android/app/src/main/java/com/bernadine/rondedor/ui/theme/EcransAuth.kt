@@ -79,7 +79,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bernadine.rondedor.R
-import com.bernadine.rondedor.data.paysParCode
+import com.bernadine.rondedor.data.DEVISE_UNIQUE
+import com.bernadine.rondedor.data.PAYS_UNIQUE
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -87,7 +88,7 @@ import java.util.Locale
  * Ecrans de connexion et d'inscription (maquette Ronde d'Or) :
  * en-tete en degrade avec la piece 3D, feuille arrondie,
  * selecteur Connexion / Inscription, champs avec icones,
- * mot de passe oublie, Google et Apple.
+ * mot de passe oublie et Google.
  */
 
 /** Affiche le message d'erreur de l'etat, s'il y en a un. */
@@ -228,9 +229,9 @@ private fun Onglet(texte: String, actif: Boolean, onClick: () -> Unit, modifier:
     }
 }
 
-/** Ligne "ou continuer avec" et boutons Google / Apple. */
+/** Ligne "ou continuer avec" et bouton Google (application Android seulement). */
 @Composable
-private fun BoutonsSociaux(onGoogle: () -> Unit, onApple: () -> Unit) {
+private fun BoutonsSociaux(onGoogle: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
         Text(
@@ -241,28 +242,16 @@ private fun BoutonsSociaux(onGoogle: () -> Unit, onApple: () -> Unit) {
         )
         HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(
-            onClick = onGoogle,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Color(0xFF231A2E)),
-            modifier = Modifier.weight(1f).height(50.dp)
-        ) {
-            LogoGoogle(Modifier.size(18.dp))
-            Spacer(Modifier.width(10.dp))
-            Text("Google", style = MaterialTheme.typography.labelLarge)
-        }
-        Button(
-            onClick = onApple,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
-            modifier = Modifier.weight(1f).height(50.dp)
-        ) {
-            LogoApple(Modifier.size(18.dp))
-            Spacer(Modifier.width(10.dp))
-            Text("Apple", style = MaterialTheme.typography.labelLarge)
-        }
+    OutlinedButton(
+        onClick = onGoogle,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Color(0xFF231A2E)),
+        modifier = Modifier.fillMaxWidth().height(50.dp)
+    ) {
+        LogoGoogle(Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text("Google", style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -281,17 +270,6 @@ private fun LogoGoogle(modifier: Modifier) {
         drawArc(Color(0xFF4285F4), -15f, 60f, false, coin, taille, style = style)
         drawRect(Color(0xFF4285F4), topLeft = Offset(size.width / 2, size.height / 2 - epaisseur / 2),
             size = androidx.compose.ui.geometry.Size(size.width / 2 - marge / 2, epaisseur))
-    }
-}
-
-/** Pomme stylisee (forme simple, sans le logo officiel). */
-@Composable
-private fun LogoApple(modifier: Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        drawCircle(Color.White, radius = w * 0.36f, center = Offset(w * 0.5f, w * 0.6f))
-        drawCircle(Color.Black, radius = w * 0.13f, center = Offset(w * 0.9f, w * 0.52f))
-        drawOval(Color.White, topLeft = Offset(w * 0.5f, 0f), size = androidx.compose.ui.geometry.Size(w * 0.18f, w * 0.26f))
     }
 }
 
@@ -405,7 +383,7 @@ fun ConnexionEcran(
         )
         MessageErreur(etat)
         BoutonAction(stringResource(R.string.bouton_connexion), etat.chargement) { onConnexion(courriel, motDePasse) }
-        BoutonsSociaux(onGoogle = google, onApple = { onInfo(R.string.apple_non_configure) })
+        BoutonsSociaux(onGoogle = google)
     }
 
     if (oubli) {
@@ -430,15 +408,8 @@ fun InscriptionEcran(
     var nom by rememberSaveable { mutableStateOf("") }
     var courriel by rememberSaveable { mutableStateOf("") }
     var motDePasse by remember { mutableStateOf("") }
-    // Pays du telephone par defaut (s'il est dans la liste), sinon le Canada
-    var codePays by rememberSaveable { mutableStateOf(paysParCode(Locale.getDefault().country).code) }
-    var choisirPays by remember { mutableStateOf(false) }
     val secousse = rememberSecousse(etat.erreurRes ?: etat.erreurTexte)
     val google = actionGoogle(etat, onGoogle, onInfo)
-
-    if (choisirPays) {
-        SelecteurPays(codePays, onChoisir = { codePays = it.code; choisirPays = false }, onFermer = { choisirPays = false })
-    }
 
     PageAuth(
         titre = stringResource(R.string.inscription_titre),
@@ -455,15 +426,14 @@ fun InscriptionEcran(
                 typeClavier = KeyboardType.Email, exemple = "nom@exemple.com")
             ChampRonde(motDePasse, { motDePasse = it }, stringResource(R.string.mot_de_passe), Icons.Filled.Key,
                 estMotDePasse = true, exemple = stringResource(R.string.huit_caracteres))
-            ChampPays(codePays) { choisirPays = true }
         }
         MessageErreur(etat)
         BoutonAction(stringResource(R.string.bouton_inscription), etat.chargement) {
-            val pays = paysParCode(codePays)
+            // Version Congo : pays et devise fixes (Congo-Brazzaville, FCFA)
             // La maquette n'a qu'un champ mot de passe : il sert aussi de confirmation
-            onInscription(nom, courriel, motDePasse, motDePasse, pays.code, pays.devise)
+            onInscription(nom, courriel, motDePasse, motDePasse, PAYS_UNIQUE, DEVISE_UNIQUE)
         }
-        BoutonsSociaux(onGoogle = google, onApple = { onInfo(R.string.apple_non_configure) })
+        BoutonsSociaux(onGoogle = google)
     }
 }
 
@@ -519,31 +489,3 @@ private fun DialogueMotDePasseOublie(
     )
 }
 
-/** Champ "Pays" de l'inscription (ouvre la liste des pays). */
-@Composable
-fun ChampPays(codePays: String?, onClick: () -> Unit) {
-    val pays = paysParCode(codePays)
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) { Icon(Icons.Filled.Public, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.pays).uppercase(Locale.getDefault()),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text("${pays.nom()} · ${pays.devise}", style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
-}

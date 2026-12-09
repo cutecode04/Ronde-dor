@@ -261,7 +261,7 @@
     <string name="guide_titre3">Un bénéficiaire par tour</string>
     <string name="guide_texte3">À chaque tour, une personne reçoit tout le pot. L\'ordre est fixé à l\'avance ou tiré au sort, et tout le monde reçoit une fois.</string>
     <string name="guide_titre4">Payer en un geste</string>
-    <string name="guide_texte4">Chacun paie avec le moyen de son pays : Interac au Canada, Orange Money, Wave, MTN MoMo ou Airtel Money en Afrique, Wero en France… L\'organisatrice confirme chaque paiement.</string>
+    <string name="guide_texte4">Chacun paie directement dans l\'appli avec MTN MoMo ou Airtel Money, en francs CFA. Le paiement est confirmé automatiquement dès que vous validez avec votre code.</string>
     <string name="guide_titre5">Rien n\'est oublié</string>
     <string name="guide_texte5">Le calendrier affiche les dates limites, un rappel arrive la veille, et le tchat garde tout le groupe en contact.</string>
     <string name="suivant">Suivant</string>
@@ -420,4 +420,19 @@
     <string name="environ_pour_vous">≈ %1$s pour vous</string>
     <string name="taux_indicatif">Conversion indicative (taux du %1$s). Le service de transfert applique son propre taux et ses frais.</string>
     <string name="lire_video">Lire la vidéo</string>
+    <!-- Paiement MTN MoMo (version Congo) -->
+    <string name="payer_momo_titre">Payer par Mobile Money</string>
+    <string name="payer_momo_texte">Choisissez MTN MoMo ou Airtel Money. Le montant est débité de votre compte et vous validez avec votre code secret sur votre téléphone.</string>
+    <string name="numero_mtn">Votre numéro MTN</string>
+    <string name="payer_maintenant">Payer %1$s</string>
+    <string name="momo_attente">Validez le paiement sur votre téléphone avec votre code %1$s…</string>
+    <string name="momo_reussi">Paiement reçu ! Votre cotisation est confirmée.</string>
+    <string name="momo_echec">Paiement refusé ou annulé (%1$s). Vous pouvez réessayer.</string>
+    <string name="momo_delai">Pas de réponse de MTN. Vérifiez votre téléphone puis réessayez.</string>
+    <string name="momo_mode_simulation">Mode démo : paiement simulé par le serveur, aucun vrai argent (un numéro qui finit par 0 simule un refus).</string>
+    <string name="momo_mode_sandbox">Mode test (sandbox MTN) : aucun vrai argent.</string>
+    <string name="ou_autrement">Ou payer autrement</string>
+    <string name="mtn_momo">MTN MoMo</string>
+    <string name="airtel_money">Airtel Money</string>
+    <string name="numero_operateur">Votre numéro %1$s</string>
 </resources>

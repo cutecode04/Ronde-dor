@@ -24,11 +24,11 @@ fun nomDevise(devise: String): String = try {
 }
 
 /*
- * Pays proposes dans l'application (application internationale).
+ * Tous les pays connus (gardes pour l'affichage des anciens profils).
  * Les noms ne sont PAS ecrits ici : Android les traduit lui-meme
  * selon la langue choisie (critere 4.5, internationalisation).
  */
-val LISTE_PAYS = listOf(
+val TOUS_LES_PAYS = listOf(
     // Afrique
     Pays("BJ", "XOF", "+229", Continent.AFRIQUE), Pays("BF", "XOF", "+226", Continent.AFRIQUE),
     Pays("BI", "BIF", "+257", Continent.AFRIQUE), Pays("CM", "XAF", "+237", Continent.AFRIQUE),
@@ -59,5 +59,16 @@ val LISTE_PAYS = listOf(
     Pays("CN", "CNY", "+86", Continent.ASIE), Pays("JP", "JPY", "+81", Continent.ASIE)
 )
 
-/** Trouve un pays par son code (ex. "CG"), ou le Canada par defaut. */
-fun paysParCode(code: String?): Pays = LISTE_PAYS.firstOrNull { it.code == code } ?: LISTE_PAYS.first { it.code == "CA" }
+/*
+ * Version 2 : Ronde d'Or est reservee au Congo-Brazzaville.
+ * Un seul pays propose (choix du pays, devise FCFA, MTN MoMo / Airtel Money).
+ */
+const val PAYS_UNIQUE = "CG"
+
+/** Version Congo : franc CFA (CEMAC) partout. */
+const val DEVISE_UNIQUE = "XAF"
+val LISTE_PAYS: List<Pays> = TOUS_LES_PAYS.filter { it.code == PAYS_UNIQUE }
+
+/** Trouve un pays par son code, ou le Congo-Brazzaville par defaut. */
+fun paysParCode(code: String?): Pays =
+    TOUS_LES_PAYS.firstOrNull { it.code == code } ?: TOUS_LES_PAYS.first { it.code == PAYS_UNIQUE }

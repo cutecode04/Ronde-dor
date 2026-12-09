@@ -1,5 +1,6 @@
 package com.bernadine.rondedor
 
+import com.bernadine.rondedor.data.DEVISE_UNIQUE
 import com.bernadine.rondedor.data.LISTE_PAYS
 import com.bernadine.rondedor.data.moyenParCode
 import com.bernadine.rondedor.data.moyensDuPays
@@ -40,15 +41,26 @@ class RegleMetierTest {
     // ---------- Pays ----------
 
     @Test
-    fun paysInconnu_donneLeCanadaParDefaut() {
-        assertEquals("CA", paysParCode(null).code)
-        assertEquals("CA", paysParCode("ZZ").code)
+    fun paysInconnu_donneLeCongoParDefaut() {
+        // Version Congo : le pays par defaut est le Congo-Brazzaville
+        assertEquals("CG", paysParCode(null).code)
+        assertEquals("CG", paysParCode("ZZ").code)
+    }
+
+    @Test
+    fun versionCongo_unSeulPaysPropose() {
+        assertEquals(listOf("CG"), LISTE_PAYS.map { it.code })
+    }
+
+    @Test
+    fun versionCongo_deviseUniqueFcfa() {
+        assertEquals("FCFA", DEVISE_UNIQUE)
     }
 
     @Test
     fun congoBrazzaville_utiliseLeFrancCfa() {
         val congo = paysParCode("CG")
-        assertEquals("XAF", congo.devise)
+        assertEquals("FCFA", congo.devise)
         assertEquals("+242", congo.indicatif)
     }
 
@@ -69,15 +81,8 @@ class RegleMetierTest {
     }
 
     @Test
-    fun canada_proposeInteracEnPremier() {
-        assertEquals("interac", moyensDuPays("CA").first().code)
-    }
-
-    @Test
-    fun virementBancaire_disponiblePartoutEtEnDernier() {
-        for (pays in listOf("CA", "CG", "FR", "SN", "ZZ")) {
-            assertEquals("virement", moyensDuPays(pays).last().code)
-        }
+    fun congo_seulementMtnEtAirtel() {
+        assertEquals(listOf("mtn_momo", "airtel_money"), moyensDuPays("CG").map { it.code })
     }
 
     @Test

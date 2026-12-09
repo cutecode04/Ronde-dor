@@ -15,46 +15,17 @@ data class MoyenPaiement(
 )
 
 /*
- * Moyens de paiement proposes selon le pays.
- * Ronde d'Or ne fait PAS le transfert : elle indique au membre a qui
- * et comment envoyer l'argent, dans l'application de son choix.
- * Pour ajouter un pays ou un service, il suffit de modifier cette liste.
+ * Version Congo : seulement les deux portefeuilles mobiles du pays.
+ * MTN MoMo (numeros 06) et Airtel Money (numeros 05 et 04).
  */
 val MOYENS_PAIEMENT = listOf(
-    // Amerique du Nord
-    MoyenPaiement("interac", "Virement Interac", TypeIdentifiant.COURRIEL, setOf("CA")),
-    MoyenPaiement("zelle", "Zelle", TypeIdentifiant.COURRIEL, setOf("US")),
-
-    // Afrique : portefeuilles mobiles, differents selon le pays
-    MoyenPaiement("mtn_momo", "MTN MoMo", TypeIdentifiant.TELEPHONE,
-        setOf("CG", "CM", "CI", "BJ", "GN", "RW", "GH", "NG")),
-    MoyenPaiement("airtel_money", "Airtel Money", TypeIdentifiant.TELEPHONE,
-        setOf("CG", "CD", "TD", "GA", "NE", "RW", "KE", "MG")),
-    MoyenPaiement("orange_money", "Orange Money", TypeIdentifiant.TELEPHONE,
-        setOf("SN", "CI", "ML", "BF", "CM", "GN", "CD", "CF", "MG")),
-    MoyenPaiement("wave", "Wave", TypeIdentifiant.TELEPHONE, setOf("SN", "CI", "ML", "BF")),
-    MoyenPaiement("moov_money", "Moov Money", TypeIdentifiant.TELEPHONE,
-        setOf("BJ", "TG", "CI", "BF", "NE", "ML", "GA", "TD")),
-    MoyenPaiement("mpesa", "M-Pesa", TypeIdentifiant.TELEPHONE, setOf("KE", "CD")),
-
-    // Europe
-    MoyenPaiement("wero", "Wero", TypeIdentifiant.TELEPHONE, setOf("FR", "BE", "DE", "LU", "NL")),
-    MoyenPaiement("lydia", "Lydia / Sumeria", TypeIdentifiant.TELEPHONE, setOf("FR")),
-    MoyenPaiement("twint", "TWINT", TypeIdentifiant.TELEPHONE, setOf("CH")),
-    MoyenPaiement("bizum", "Bizum", TypeIdentifiant.TELEPHONE, setOf("ES")),
-    MoyenPaiement("mbway", "MB WAY", TypeIdentifiant.TELEPHONE, setOf("PT")),
-
-    // Ailleurs
-    MoyenPaiement("pix", "Pix", TypeIdentifiant.TEXTE, setOf("BR")),
-    MoyenPaiement("upi", "UPI", TypeIdentifiant.TEXTE, setOf("IN")),
-
-    // Partout : virement bancaire (coordonnees echangees dans le tchat)
-    MoyenPaiement("virement", "Virement bancaire", TypeIdentifiant.TEXTE, emptySet())
+    MoyenPaiement("mtn_momo", "MTN MoMo", TypeIdentifiant.TELEPHONE, setOf("CG")),
+    MoyenPaiement("airtel_money", "Airtel Money", TypeIdentifiant.TELEPHONE, setOf("CG"))
 )
 
-/** Moyens disponibles dans un pays (le virement bancaire en dernier). */
-fun moyensDuPays(codePays: String?): List<MoyenPaiement> =
-    MOYENS_PAIEMENT.filter { it.pays.isEmpty() || codePays in it.pays }
+/** Moyens disponibles dans un pays. */
+fun moyensDuPays(@Suppress("UNUSED_PARAMETER") codePays: String?): List<MoyenPaiement> =
+    MOYENS_PAIEMENT   // Congo seulement : toujours MTN MoMo et Airtel Money
 
 /** Trouve un moyen par son code, ou null. */
 fun moyenParCode(code: String?): MoyenPaiement? = MOYENS_PAIEMENT.firstOrNull { it.code == code }

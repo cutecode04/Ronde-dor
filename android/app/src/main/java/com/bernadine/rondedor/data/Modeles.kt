@@ -343,3 +343,21 @@ data class OubliRequete(val courriel: String)
 data class ReinitialisationRequete(val courriel: String, val code: String, val nouveau: String)
 data class GoogleRequete(@SerializedName("id_token") val idToken: String)
 data class MessageReponse(val message: String?, val statut: String?)
+
+
+/* ---------- Paiement MTN Mobile Money (Congo) ---------- */
+
+/** Numero MTN qui paie (ex. "06 123 45 67"). */
+data class MomoRequete(val numero: String, val operateur: String = "mtn")
+
+/** Demande de paiement MTN : PENDING, puis SUCCESSFUL ou FAILED. */
+data class MomoReponse(
+    val reference: String,
+    val statut: String,
+    val mode: String? = null,
+    val raison: String? = null,
+    @SerializedName("transaction_id") val transactionId: String? = null
+)
+
+/** "sandbox" (API de test MTN) ou "simulation" (serveur sans cle MTN). */
+data class MomoMode(val mode: String, val airtel: String? = null)

@@ -233,14 +233,6 @@ private fun CarteVedette(tontine: TontineResume, onClick: () -> Unit) {
                 Column(Modifier.weight(1.4f)) {
                     Text(stringResource(R.string.pot_du_tour), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))
                     MontantUneLigne(formaterMontant(tontine.potCents, tontine.devise))
-                    if (tontine.potConvertiCents != null && tontine.deviseUtilisateur != null) {
-                        Text(
-                            "≈ " + formaterMontant(tontine.potConvertiCents, tontine.deviseUtilisateur),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.7f),
-                            maxLines = 1
-                        )
-                    }
                 }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.limite), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))
@@ -299,14 +291,6 @@ fun CarteTontine(tontine: TontineResume, onClick: () -> Unit) {
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(formaterMontant(tontine.montantCents, tontine.devise), style = MaterialTheme.typography.titleMedium)
-                    // Equivalent dans ma devise (ex. tontine en FCFA, moi au Canada)
-                    if (tontine.montantConvertiCents != null && tontine.deviseUtilisateur != null) {
-                        Text(
-                            "≈ " + formaterMontant(tontine.montantConvertiCents, tontine.deviseUtilisateur),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
             LinearProgressIndicator(

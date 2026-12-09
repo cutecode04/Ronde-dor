@@ -532,7 +532,8 @@ fun RondeDorApp(fabrique: FabriqueViewModel, reglagesStore: ReglagesStore) {
         FenetrePaiement(
             etat = etatPaiement,
             onFermer = paiementViewModel::fermer,
-            onConfirmerEnvoi = paiementViewModel::confirmerEnvoi
+            onConfirmerEnvoi = paiementViewModel::confirmerEnvoi,
+            onPayerMomo = paiementViewModel::payerMomo
         )
     }
 

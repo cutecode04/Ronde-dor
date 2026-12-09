@@ -210,7 +210,6 @@ fun PaiementsEcran(
                     stringResource(R.string.bandeau_paiements_titre),
                     tontine?.let {
                         formaterMontant(it.potCents, devise) +
-                            (if (it.potConvertiCents != null && it.deviseUtilisateur != null) " (≈ " + formaterMontant(it.potConvertiCents, it.deviseUtilisateur) + ")" else "") +
                             " · " + stringResource(R.string.pot_du_tour)
                     } ?: ""
                 )

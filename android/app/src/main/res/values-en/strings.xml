@@ -252,7 +252,7 @@
     <string name="guide_titre3">One recipient per round</string>
     <string name="guide_texte3">Each round, one person receives the whole pot. The order is set in advance or drawn at random, and everyone receives once.</string>
     <string name="guide_titre4">Pay in one tap</string>
-    <string name="guide_texte4">Everyone pays with their country\'s method: Interac in Canada, Orange Money, Wave, MTN MoMo or Airtel Money in Africa, Wero in France… The organizer confirms every payment.</string>
+    <string name="guide_texte4">Everyone pays right in the app with MTN MoMo or Airtel Money, in CFA francs. The payment is confirmed automatically as soon as you approve it with your code.</string>
     <string name="guide_titre5">Nothing is forgotten</string>
     <string name="guide_texte5">The calendar shows due dates, a reminder arrives the day before, and the chat keeps the whole group in touch.</string>
     <string name="suivant">Next</string>
@@ -411,4 +411,19 @@
     <string name="environ_pour_vous">≈ %1$s for you</string>
     <string name="taux_indicatif">Approximate conversion (rate of %1$s). The transfer service applies its own rate and fees.</string>
     <string name="lire_video">Play video</string>
+    <!-- Paiement MTN MoMo (version Congo) -->
+    <string name="payer_momo_titre">Pay with Mobile Money</string>
+    <string name="payer_momo_texte">Choose MTN MoMo or Airtel Money. The amount is debited from your account and you approve it with your secret code on your phone.</string>
+    <string name="numero_mtn">Your MTN number</string>
+    <string name="payer_maintenant">Pay %1$s</string>
+    <string name="momo_attente">Approve the payment on your phone with your %1$s code…</string>
+    <string name="momo_reussi">Payment received! Your contribution is confirmed.</string>
+    <string name="momo_echec">Payment declined or cancelled (%1$s). You can try again.</string>
+    <string name="momo_delai">No answer from MTN. Check your phone and try again.</string>
+    <string name="momo_mode_simulation">Demo mode: payment simulated by the server, no real money (a number ending in 0 simulates a refusal).</string>
+    <string name="momo_mode_sandbox">Test mode (MTN sandbox): no real money.</string>
+    <string name="ou_autrement">Or pay another way</string>
+    <string name="mtn_momo">MTN MoMo</string>
+    <string name="airtel_money">Airtel Money</string>
+    <string name="numero_operateur">Your %1$s number</string>
 </resources>

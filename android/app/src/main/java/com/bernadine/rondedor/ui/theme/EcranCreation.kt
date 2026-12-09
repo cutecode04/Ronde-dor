@@ -66,8 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.bernadine.rondedor.data.paysParCode
-import com.bernadine.rondedor.data.LISTE_PAYS
+import com.bernadine.rondedor.data.DEVISE_UNIQUE
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -116,15 +115,13 @@ fun CreationTontineEcran(
     onChangerMains: (Int, Int) -> Unit,
     onMainsMaxChange: (Int) -> Unit,
     onCreer: (FormulaireTontine) -> Unit,
-    deviseParDefaut: String = "CAD",
+    deviseParDefaut: String = DEVISE_UNIQUE,
     paysParDefaut: String? = null
 ) {
     var nom by rememberSaveable { mutableStateOf("") }
     var montant by rememberSaveable { mutableStateOf("") }
-    var devise by rememberSaveable { mutableStateOf(deviseParDefaut) }
-    var choisirDevise by remember { mutableStateOf(false) }
-    var menuDevise by remember { mutableStateOf(false) }
-    var codePays by rememberSaveable { mutableStateOf(paysParCode(paysParDefaut).code) }
+    // Version Congo : toutes les tontines sont en francs CFA
+    val devise = DEVISE_UNIQUE
     val contexte = LocalContext.current
     var frequence by rememberSaveable { mutableStateOf("1") }
     var unite by rememberSaveable { mutableStateOf("semaines") }
@@ -133,11 +130,6 @@ fun CreationTontineEcran(
     var mainsMax by rememberSaveable { mutableIntStateOf(1) }
     var courriel by rememberSaveable { mutableStateOf("") }
     var afficherCalendrier by remember { mutableStateOf(false) }
-
-    if (choisirDevise) {
-        // Choisir le pays : la devise suit le pays
-        SelecteurPays(codePays, onChoisir = { codePays = it.code; devise = it.devise; choisirDevise = false }, onFermer = { choisirDevise = false })
-    }
 
     val couleursPuce = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -164,54 +156,6 @@ fun CreationTontineEcran(
             // --- Informations ---
             SectionCarte(stringResource(R.string.section_informations)) {
                 ChampRonde(nom, { nom = it }, stringResource(R.string.nom_tontine), Icons.Filled.Groups, exemple = "Famille Brazza")
-            }
-
-            // --- Pays et devise (maquette) ---
-            SectionCarte(stringResource(R.string.pays_et_devise)) {
-                val pays = paysParCode(codePays)
-                Surface(
-                    onClick = { choisirDevise = true },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CodePaysPastille(pays.code)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(pays.nom(), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${pays.indicatif} · ${stringResource(nomContinent(pays.continent))}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    }
-                }
-                // Liste deroulante des devises (la devise suit le pays, mais peut changer)
-                Box {
-                    Surface(
-                        onClick = { menuDevise = true },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(devise, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                            Text(nomDevise(devise), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Icon(Icons.Filled.ExpandMore, contentDescription = stringResource(R.string.devise))
-                        }
-                    }
-                    DropdownMenu(expanded = menuDevise, onDismissRequest = { menuDevise = false }) {
-                        LISTE_PAYS.map { it.devise }.distinct().sorted().forEach { code ->
-                            DropdownMenuItem(
-                                text = { Text("$code · ${nomDevise(code)}") },
-                                onClick = { devise = code; menuDevise = false }
-                            )
-                        }
-                    }
-                }
             }
 
             // --- Cotisation (regle 1) : montant avec la devise a droite ---

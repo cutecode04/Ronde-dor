@@ -215,3 +215,100 @@ def test_google_non_configure(client, monkeypatch, tmp_path):
     monkeypatch.setattr(serveur, "__file__", str(tmp_path / "app.py"))  # aucun google_client_id.txt
     r = client.post("/api/auth/google", json={"id_token": "faux"})
     assert r.status_code == 503
+
+
+# ---------------- Paiement MTN MoMo (Congo) ----------------
+
+def ma_cotisation(client, entetes, tontine):
+    tableau = client.get(f"/api/tontines/{tontine}/tableau-de-bord", headers=entetes).get_json()
+    return [c for c in tableau["cotisations"] if c["est_a_moi"]][0]["id"]
+
+
+def test_momo_simulation_confirme_automatiquement(client, monkeypatch):
+    monkeypatch.delenv("RONDE_DOR_MOMO_CLE", raising=False)
+    monkeypatch.delenv("RONDE_DOR_MOMO_MODE", raising=False)
+    ana, _ = inscrire(client, "Ana", "ana@test.cg", "CG", "XAF")
+    bob, bob_id = inscrire(client, "Bob", "bob@test.cg", "CG", "XAF")
+    tontine = creer_tontine(client, ana, [bob_id], montant=500000, devise="XAF")
+    cotisation = ma_cotisation(client, bob, tontine)
+
+    r = client.post(f"/api/cotisations/{cotisation}/momo", headers=bob, json={"numero": "06 123 45 67"})
+    assert r.status_code == 202 and r.get_json()["mode"] == "simulation"
+    reference = r.get_json()["reference"]
+    assert client.get(f"/api/momo/{reference}", headers=bob).get_json()["statut"] == "SUCCESSFUL"
+
+    # Plus besoin de l'organisatrice : la cotisation est confirmee
+    tableau = client.get(f"/api/tontines/{tontine}/tableau-de-bord", headers=bob).get_json()
+    statut = [c for c in tableau["cotisations"] if c["id"] == cotisation][0]["statut"]
+    assert statut == "confirmee"
+
+
+def test_momo_refus_simule(client, monkeypatch):
+    monkeypatch.delenv("RONDE_DOR_MOMO_CLE", raising=False)
+    ana, _ = inscrire(client, "Ana", "ana@test.cg", "CG", "XAF")
+    bob, bob_id = inscrire(client, "Bob", "bob@test.cg", "CG", "XAF")
+    tontine = creer_tontine(client, ana, [bob_id], montant=500000, devise="XAF")
+    cotisation = ma_cotisation(client, bob, tontine)
+    reference = client.post(f"/api/cotisations/{cotisation}/momo", headers=bob,
+                            json={"numero": "061234560"}).get_json()["reference"]
+    assert client.get(f"/api/momo/{reference}", headers=bob).get_json()["statut"] == "FAILED"
+
+
+def test_momo_numero_invalide_et_cotisation_d_un_autre(client):
+    ana, _ = inscrire(client, "Ana", "ana@test.cg", "CG", "XAF")
+    bob, bob_id = inscrire(client, "Bob", "bob@test.cg", "CG", "XAF")
+    tontine = creer_tontine(client, ana, [bob_id], montant=500000, devise="XAF")
+    cotisation_bob = ma_cotisation(client, bob, tontine)
+    # Un numero Airtel (05) n'est pas un numero MTN, et inversement
+    assert client.post(f"/api/cotisations/{cotisation_bob}/momo", headers=bob,
+                       json={"numero": "05 123 45 67"}).status_code == 400
+    assert client.post(f"/api/cotisations/{cotisation_bob}/momo", headers=bob,
+                       json={"numero": "06 123 45 67", "operateur": "airtel"}).status_code == 400
+    assert client.post(f"/api/cotisations/{cotisation_bob}/momo", headers=ana,
+                       json={"numero": "06 123 45 67"}).status_code == 403
+
+
+def test_momo_sandbox_appelle_l_api_mtn(client, monkeypatch, tmp_path):
+    """Mode sandbox : les appels a MTN sont remplaces par des reponses simulees."""
+    monkeypatch.setenv("RONDE_DOR_MOMO_CLE", "cle-de-test")
+    monkeypatch.setattr(serveur, "DOSSIER_API", str(tmp_path))
+    serveur._jeton_momo.update({"valeur": None, "expire": 0.0})
+    appels = []
+
+    def faux_appel(methode, chemin, entetes=None, corps=None):
+        appels.append((methode, chemin))
+        if chemin == "/v1_0/apiuser":
+            return 201, None
+        if chemin.endswith("/apikey"):
+            return 201, {"apiKey": "cle-api"}
+        if chemin == "/collection/token/":
+            return 200, {"access_token": "jeton", "expires_in": 3600}
+        if chemin == "/collection/v1_0/requesttopay":
+            assert corps["currency"] == "EUR" and corps["payer"]["partyId"] == "242061234567"
+            return 202, None
+        return 200, {"status": "SUCCESSFUL", "financialTransactionId": "123"}
+    monkeypatch.setattr(serveur, "appel_momo", faux_appel)
+
+    ana, _ = inscrire(client, "Ana", "ana@test.cg", "CG", "XAF")
+    bob, bob_id = inscrire(client, "Bob", "bob@test.cg", "CG", "XAF")
+    tontine = creer_tontine(client, ana, [bob_id], montant=500000, devise="XAF")
+    cotisation = ma_cotisation(client, bob, tontine)
+    r = client.post(f"/api/cotisations/{cotisation}/momo", headers=bob, json={"numero": "+242 06 123 45 67"})
+    assert r.status_code == 202 and r.get_json()["mode"] == "sandbox"
+    s = client.get(f"/api/momo/{r.get_json()['reference']}", headers=bob).get_json()
+    assert s["statut"] == "SUCCESSFUL" and s["transaction_id"] == "123"
+    assert ("POST", "/collection/v1_0/requesttopay") in appels
+
+
+def test_airtel_money_simulation_confirme_automatiquement(client, monkeypatch):
+    monkeypatch.delenv("RONDE_DOR_MOMO_CLE", raising=False)
+    ana, _ = inscrire(client, "Ana", "ana@test.cg", "CG", "XAF")
+    bob, bob_id = inscrire(client, "Bob", "bob@test.cg", "CG", "XAF")
+    tontine = creer_tontine(client, ana, [bob_id], montant=500000, devise="XAF")
+    cotisation = ma_cotisation(client, bob, tontine)
+    r = client.post(f"/api/cotisations/{cotisation}/momo", headers=bob,
+                    json={"numero": "+242 05 123 45 67", "operateur": "airtel"})
+    assert r.status_code == 202 and r.get_json()["operateur"] == "airtel"
+    assert client.get(f"/api/momo/{r.get_json()['reference']}", headers=bob).get_json()["statut"] == "SUCCESSFUL"
+    tableau = client.get(f"/api/tontines/{tontine}/tableau-de-bord", headers=bob).get_json()
+    assert [c for c in tableau["cotisations"] if c["id"] == cotisation][0]["statut"] == "confirmee"

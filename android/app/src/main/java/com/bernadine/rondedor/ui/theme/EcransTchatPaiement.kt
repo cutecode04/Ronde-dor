@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,12 +66,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import com.bernadine.rondedor.R
 import com.bernadine.rondedor.data.InfosPaiement
 import com.bernadine.rondedor.data.Message
 import com.bernadine.rondedor.data.TypeIdentifiant
 import com.bernadine.rondedor.data.moyenParCode
-import com.bernadine.rondedor.data.paysParCode
 import com.bernadine.rondedor.ui.theme.Or
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -216,7 +218,7 @@ private fun Bulle(message: Message) {
  * par l'application ni par le serveur.
  * ================================================================ */
 @Composable
-fun FenetrePaiement(etat: PaiementEtat, onFermer: () -> Unit, onConfirmerEnvoi: () -> Unit) {
+fun FenetrePaiement(etat: PaiementEtat, onFermer: () -> Unit, onConfirmerEnvoi: () -> Unit, onPayerMomo: (String, String) -> Unit = { _, _ -> }) {
     ModalBottomSheet(onDismissRequest = onFermer) {
         Column(
             Modifier
@@ -232,11 +234,151 @@ fun FenetrePaiement(etat: PaiementEtat, onFermer: () -> Unit, onConfirmerEnvoi: 
                     CircularProgressIndicator()
                 }
                 infos == null -> AfficherMessage(etat.message)
-                else -> ContenuPaiement(infos, etat, onConfirmerEnvoi)
+                etat.momoEtape == EtapeMomo.REUSSI -> PaiementMomoReussi(infos, onFermer)
+                else -> {
+                    // Paiement MTN MoMo directement dans l'application (Congo)
+                    if (!infos.jeSuisBeneficiaire) {
+                        CartePaiementMomo(infos, etat, onPayerMomo)
+                        Text(stringResource(R.string.ou_autrement), style = MaterialTheme.typography.titleSmall)
+                    }
+                    ContenuPaiement(infos, etat, onConfirmerEnvoi)
+                }
             }
         }
     }
 }
+
+/**
+ * Carte "Payer par Mobile Money" : choix de l'operateur (MTN MoMo ou
+ * Airtel Money), numero, bouton Payer, puis attente de la validation
+ * du membre sur son telephone (code secret Mobile Money).
+ */
+@Composable
+private fun CartePaiementMomo(infos: InfosPaiement, etat: PaiementEtat, onPayerMomo: (String, String) -> Unit) {
+    var operateur by rememberSaveable { mutableStateOf("mtn") }
+    var numero by rememberSaveable { mutableStateOf("") }
+    val occupe = etat.momoEtape == EtapeMomo.ENVOI || etat.momoEtape == EtapeMomo.ATTENTE
+    val mtn = operateur == "mtn"
+    val nomOperateur = stringResource(if (mtn) R.string.mtn_momo else R.string.airtel_money)
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.payer_momo_titre), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.payer_momo_texte), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Choix de l'operateur
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TuileOperateur("MTN", JauneMtn, Color(0xFF1A1A1A), stringResource(R.string.mtn_momo), "06 …",
+                    choisi = mtn, actif = !occupe, modifier = Modifier.weight(1f)) { operateur = "mtn" }
+                TuileOperateur("airtel", RougeAirtel, Color.White, stringResource(R.string.airtel_money), "05 · 04 …",
+                    choisi = !mtn, actif = !occupe, modifier = Modifier.weight(1f)) { operateur = "airtel" }
+            }
+            OutlinedTextField(
+                value = numero,
+                onValueChange = { texte -> numero = texte.filter { it.isDigit() || it == ' ' || it == '+' }.take(17) },
+                label = { Text(stringResource(R.string.numero_operateur, nomOperateur)) },
+                placeholder = { Text(if (mtn) "06 123 45 67" else "05 123 45 67") },
+                prefix = { Text("+242 ") },
+                singleLine = true,
+                enabled = !occupe,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            when (etat.momoEtape) {
+                EtapeMomo.ATTENTE -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.momo_attente, nomOperateur), style = MaterialTheme.typography.bodyMedium)
+                }
+                EtapeMomo.ECHEC -> Text(
+                    stringResource(R.string.momo_echec, etat.momoRaison ?: "—"),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error
+                )
+                EtapeMomo.DELAI -> Text(stringResource(R.string.momo_delai), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                else -> {}
+            }
+            Button(
+                onClick = { onPayerMomo(numero, operateur) },
+                enabled = !occupe && numero.count { it.isDigit() } >= 9,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                if (etat.momoEtape == EtapeMomo.ENVOI) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Text(stringResource(R.string.payer_maintenant, formaterMontant(infos.montantCents, infos.devise)))
+                }
+            }
+            // Mode test : aucun vrai argent ne bouge
+            val mode = if (mtn) etat.momoMode else etat.airtelMode
+            when (mode) {
+                "simulation" -> Text(stringResource(R.string.momo_mode_simulation), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                "sandbox" -> Text(stringResource(R.string.momo_mode_sandbox), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Tuile d'un operateur (pastille de couleur + nom + debut des numeros). */
+@Composable
+private fun TuileOperateur(
+    sigle: String, fond: Color, texte: Color, nom: String, numeros: String,
+    choisi: Boolean, actif: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = actif,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (choisi) 2.dp else 1.dp, if (choisi) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier
+    ) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(fond),
+                contentAlignment = Alignment.Center
+            ) { Text(sigle, style = MaterialTheme.typography.labelSmall, color = texte, maxLines = 1) }
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(nom, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                Text(numeros, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Ecran de reussite : son de piece, cotisation confirmee automatiquement. */
+@Composable
+private fun PaiementMomoReussi(infos: InfosPaiement, onFermer: () -> Unit) {
+    val contexte = LocalContext.current
+    LaunchedEffect(Unit) { jouerSonPiece(contexte) }
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        PieceOr(taille = 72.dp)
+        Text(formaterMontant(infos.montantCents, infos.devise), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.momo_reussi), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(
+            stringResource(R.string.paiement_resume, infos.tontineNom, infos.tourNumero, formaterDate(infos.dateLimite)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Button(onClick = onFermer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(stringResource(R.string.ok))
+        }
+    }
+}
+
+/** Couleurs des operateurs. */
+private val JauneMtn = Color(0xFFFFCC00)
+private val RougeAirtel = Color(0xFFE3001B)
 
 @Composable
 private fun ContenuPaiement(infos: InfosPaiement, etat: PaiementEtat, onConfirmerEnvoi: () -> Unit) {
@@ -257,14 +399,6 @@ private fun ContenuPaiement(infos: InfosPaiement, etat: PaiementEtat, onConfirme
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(montant, style = MaterialTheme.typography.headlineMedium, color = Color.White)
-        // Conversion : "≈ 234,83 $ CA pour vous" (taux du jour, indicatif)
-        if (infos.montantConvertiCents != null && infos.devisePayeur != null) {
-            Text(
-                stringResource(R.string.environ_pour_vous, formaterMontant(infos.montantConvertiCents, infos.devisePayeur)),
-                style = MaterialTheme.typography.titleMedium,
-                color = Or
-            )
-        }
         Text(
             stringResource(R.string.paiement_resume, infos.tontineNom, infos.tourNumero, formaterDate(infos.dateLimite)),
             style = MaterialTheme.typography.bodyMedium,
@@ -277,37 +411,12 @@ private fun ContenuPaiement(infos: InfosPaiement, etat: PaiementEtat, onConfirme
         )
     }
 
-    if (infos.montantConvertiCents != null && infos.dateTaux != null) {
-        Text(
-            stringResource(R.string.taux_indicatif, formaterDate(infos.dateTaux)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-
-    // Moyen choisi par le beneficiaire. S'il n'a rien choisi et que la
-    // tontine est en dollars canadiens, on propose Interac a son courriel.
+    // Moyen choisi par le beneficiaire (MTN MoMo ou Airtel Money).
     val moyenChoisi = moyenParCode(infos.moyenPaiement)
     val identifiant = infos.identifiantPaiement
     val (moyen, cible) = when {
         moyenChoisi != null && !identifiant.isNullOrBlank() -> moyenChoisi to identifiant
-        infos.devise == "CAD" -> moyenParCode("interac") to infos.beneficiaireCourriel
         else -> null to null
-    }
-
-    // Payeur et beneficiaire dans deux pays differents (ex. Canada -> Congo) :
-    // les moyens locaux (Interac, Mobile Money) ne passent pas toujours la frontiere
-    val paysDifferents = !infos.jeSuisBeneficiaire && infos.payeurPays != null &&
-        infos.beneficiairePays != null && infos.payeurPays != infos.beneficiairePays
-    if (paysDifferents) {
-        CarteInfo(
-            stringResource(
-                R.string.paiement_international,
-                infos.beneficiaireNom,
-                paysParCode(infos.beneficiairePays).nom(),
-                moyen?.nom ?: stringResource(R.string.son_moyen)
-            )
-        )
     }
 
     if (infos.jeSuisBeneficiaire) {

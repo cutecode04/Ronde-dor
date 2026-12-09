@@ -15,3 +15,6 @@ local.properties
 .idea/
 *.apk
 .kotlin/
+
+# Identifiants de la sandbox MTN MoMo (crees par le serveur)
+api/momo_sandbox.json

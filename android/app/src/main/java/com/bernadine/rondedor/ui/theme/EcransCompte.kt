@@ -304,7 +304,6 @@ fun ProfilEcran(
 ) {
     val profil = compte.profil
     val nom = profil?.nom.orEmpty()
-    var choisirPays by remember { mutableStateOf(false) }
     var modifierNom by remember { mutableStateOf(false) }
     var statistiques by remember { mutableStateOf(false) }
 
@@ -354,8 +353,6 @@ fun ProfilEcran(
                 )
             }
             CarteBlanche {
-                LigneMenu(Icons.Filled.Public, stringResource(R.string.pays), paysParCode(profil?.pays).nom(), onClick = { choisirPays = true })
-                Separateur()
                 LigneMenu(Icons.Filled.Palette, stringResource(R.string.apparence), stringResource(nomPalette(reglages.palette)), onClick = onApparence)
                 Separateur()
                 LigneMenu(Icons.Filled.Settings, stringResource(R.string.parametres), onClick = onParametres)
@@ -369,9 +366,6 @@ fun ProfilEcran(
         }
     }
 
-    if (choisirPays) {
-        SelecteurPays(profil?.pays, onChoisir = { onChangerPays(it); choisirPays = false }, onFermer = { choisirPays = false })
-    }
     if (modifierNom) {
         var texte by rememberSaveable { mutableStateOf(nom) }
         AlertDialog(
@@ -421,7 +415,6 @@ fun ParametresEcran(
 ) {
     val contexte = LocalContext.current
     val profil = compte.profil
-    var choisirPays by remember { mutableStateOf(false) }
     var motDePasse by remember { mutableStateOf(false) }
     var reception by remember { mutableStateOf(false) }
     var aPropos by remember { mutableStateOf(false) }
@@ -449,11 +442,6 @@ fun ParametresEcran(
             AfficherMessage(compte.message)
 
             CarteBlanche {
-                val pays = paysParCode(profil?.pays)
-                LigneMenu(Icons.Filled.Public, stringResource(R.string.pays), pays.nom(), onClick = { choisirPays = true })
-                Separateur()
-                LigneMenu(Icons.Filled.CurrencyExchange, stringResource(R.string.devise_par_defaut), profil?.devise ?: pays.devise, onClick = { choisirPays = true })
-                Separateur()
                 LigneMenu(Icons.Filled.Translate, stringResource(R.string.langue), if (reglages.langue == "en") "English" else "Français", onClick = onLangue)
                 Separateur()
                 LigneMenu(Icons.Filled.Palette, stringResource(R.string.apparence), stringResource(nomPalette(reglages.palette)), onClick = onApparence)
@@ -497,7 +485,7 @@ fun ParametresEcran(
             CarteBlanche {
                 LigneMenu(Icons.Filled.Lightbulb, stringResource(R.string.comment_ca_marche), onClick = onGuide)
                 Separateur()
-                LigneMenu(Icons.Filled.Info, stringResource(R.string.a_propos), "v1.0", onClick = { aPropos = true })
+                LigneMenu(Icons.Filled.Info, stringResource(R.string.a_propos), "v1.1 · Congo", onClick = { aPropos = true })
             }
             if (!empreinteDisponible) {
                 Text(stringResource(R.string.empreinte_indisponible), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -505,9 +493,6 @@ fun ParametresEcran(
         }
     }
 
-    if (choisirPays) {
-        SelecteurPays(profil?.pays, onChoisir = { onChangerPays(it); choisirPays = false }, onFermer = { choisirPays = false })
-    }
     if (motDePasse) {
         var ancien by remember { mutableStateOf("") }
         var nouveau by remember { mutableStateOf("") }
@@ -684,7 +669,6 @@ private fun DialogueReception(
                     TypeIdentifiant.TEXTE -> Triple(R.string.identifiant_texte, KeyboardType.Text, Icons.Filled.AccountBalance)
                 }
                 ChampRonde(identifiant, { identifiant = it }, stringResource(libelle), icone, typeClavier = clavier)
-                Text(stringResource(R.string.changer_pays_moyens), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = { TextButton(onClick = { onValider(moyen.code, identifiant) }) { Text(stringResource(R.string.ok)) } },
